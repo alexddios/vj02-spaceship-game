@@ -37,6 +37,6 @@ Las imágenes se cargan con rutas relativas (`res/...`), así que hay que ejecut
 
 ## Documentación
 
-La documentación completa (estado del desarrollo, física, disparos, hilos, referencia de clases y limitaciones conocidas) está en [`Documentacion/T2 - VJ02 - Videojuego de naves.md`](../Documentacion/T2%20-%20VJ02%20-%20Videojuego%20de%20naves.md).
+La documentación completa (estado del desarrollo, física, disparos, hilos, referencia de clases y limitaciones conocidas) está en [`docs/T2 - VJ02 - Videojuego de naves.md`](docs/T2%20-%20VJ02%20-%20Videojuego%20de%20naves.md).
 
 Se puede jugar en el navegador en [alexddios.github.io/proyectos/videojuego](https://alexddios.github.io/proyectos/videojuego).
