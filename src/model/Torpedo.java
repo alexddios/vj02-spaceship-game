@@ -1,7 +1,7 @@
 package model;
 
 /**
- * El torpedo que dispara la nave: un DinamicObject que desaparece cuando se le acaba la vida.
+ * El torpedo que dispara la nave: un DinamicObject que desaparece cuando se le acaba la vida o llega al borde del mundo.
  * No tiene motor ni giro (los valores por defecto de la base), así que vuela por inercia con la velocidad con la que sale.
  */
 public class Torpedo extends DinamicObject{
@@ -13,12 +13,14 @@ public class Torpedo extends DinamicObject{
         inicio = System.nanoTime();
         this.vida=vida;
     }
-    /** true cuando han pasado los segundos de vida desde que se creó. El run() de la base lo comprueba en cada paso. */
+    /** true cuando han pasado los segundos de vida desde que se creó o cuando ha llegado al borde del mundo. El run() de la base lo comprueba en cada paso. */
     @Override
     public boolean haExpirado(){
-        if (vida != 0 && (System.nanoTime() - inicio) /  NANOS_POR_SEGUNDO >= vida) {
-            return  true;
-        }
+        return (vida != 0 && (System.nanoTime() - inicio) / NANOS_POR_SEGUNDO >= vida) || isFueraDelMundo();
+    }
+    /** El torpedo no reaparece por el otro lado: al llegar al borde desaparece. */
+    @Override
+    protected boolean daLaVuelta(){
         return false;
     }
 }

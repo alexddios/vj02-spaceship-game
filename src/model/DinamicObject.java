@@ -20,6 +20,9 @@ public abstract class DinamicObject implements Runnable {
     // volatile: lo cambia stop() desde otro hilo y lo lee el bucle de run()
     private volatile boolean running;
 
+    // volatile: lo pone a true integrar() (hilo del objeto) y lo lee haExpirado() / la vista a través del modelo
+    private volatile boolean fueraDelMundo = false;
+
 
 
     private final int anchoMundo;
@@ -92,24 +95,43 @@ public abstract class DinamicObject implements Runnable {
         double nuevaX = d.posX() + (d.speedX() + nuevaVx) * 0.5 * dt;   // velocidad media
         double nuevaY = d.posY() + (d.speedY() + nuevaVy) * 0.5 * dt;
 
-        if (nuevaX > anchoMundo){
-            nuevaX =0;
+        if (nuevaX > anchoMundo || nuevaX < 0) {
+            if (daLaVuelta()) {
+                if (nuevaX > anchoMundo) {
+                    nuevaX = 0;
+                } else {
+                    nuevaX = anchoMundo;
+                }
+            } else {
+                fueraDelMundo = true;
+            }
         }
-        if (nuevaX<0){
-            nuevaX = anchoMundo;
+        if (nuevaY > altoMundo || nuevaY < 0) {
+            if (daLaVuelta()) {
+                if (nuevaY > altoMundo) {
+                    nuevaY = 0;
+                } else {
+                    nuevaY = altoMundo;
+                }
+            } else {
+                fueraDelMundo = true;
+            }
         }
-        if (nuevaY>altoMundo){
-            nuevaY=0;
-        }
-        if (nuevaY<0){
-            nuevaY = altoMundo;
-        }
+
 
         // Giro: se lee una sola vez con getGiro() (la Nave lo cambia desde otro hilo)
         double nuevaVelAng = getGiro();                       // velocidad angular de este paso, en grados por segundo
         double nuevoAng = d.angle() + nuevaVelAng * dt;       // ángulo + velocidad · tiempo
 
         return new DatosDinamicObject(ahora, nuevaX, nuevaY, nuevaVx, nuevaVy, accX, accY,nuevoAng);
+    }
+
+    /**
+     * true si al llegar al borde del mundo el objeto sale por el lado contrario (wrap-around).
+     * Por defecto sí (Nave y Meteorito); el Torpedo lo sobrescribe con false y entonces integrar() marca fueraDelMundo.
+     */
+    protected boolean daLaVuelta(){
+        return true;
     }
 
     public String getIdImagen() { return idImagen; }
@@ -146,5 +168,10 @@ public abstract class DinamicObject implements Runnable {
     /** true si al objeto se le ha acabado la vida y debe desaparecer. Por defecto nunca; el Torpedo lo sobrescribe. */
     public boolean haExpirado(){
         return false;
+    }
+
+    /** true si el objeto ha llegado al borde del mundo y no da la vuelta (solo pasa con daLaVuelta() == false). */
+    public boolean isFueraDelMundo() {
+        return fueraDelMundo;
     }
 }
