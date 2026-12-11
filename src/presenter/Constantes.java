@@ -8,7 +8,7 @@ public final class Constantes {
     // Estado inicial
     public static final double VX = 0;        // velocidad inicial en x, en píxeles por segundo
     public static final double VY = 0;        // velocidad inicial en y, en píxeles por segundo
-    public static final double ANGULO = 90;   // ángulo inicial en grados (0 = derecha, 90 = abajo)
+    public static final double ANGULO = 270;   // ángulo inicial en grados (0 = derecha, 90 = abajo, 270 = arriba)
 
     // Motor
     public static final double THRUST = 200;  // empuje del motor mientras se pulsa ↑, en píxeles por segundo al cuadrado

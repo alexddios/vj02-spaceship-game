@@ -22,7 +22,7 @@ public class Modelo implements IModel{
         this.anchoMundo = anchoMundo;
         this.altoMundo = altoMundo;
     }
-    /** Crea el objeto arriba a la izquierda (0, 0), con su velocidad, su ángulo (grados) y su tamaño (píxeles). Empieza sin empuje y sin girar. */
+    /** Crea la nave en el centro del mundo, con su velocidad, su ángulo (grados) y su tamaño (píxeles). Empieza sin empuje y sin girar. */
     @Override
     public void crearNave(double vx, double vy, double angle, int size){
         nave = new Nave("Nave", anchoMundo/2, altoMundo/2, vx, vy, angle, size,anchoMundo,altoMundo);
