@@ -25,7 +25,7 @@ public class Modelo implements IModel{
     /** Crea la nave en el centro del mundo, con su velocidad, su ángulo (grados) y su tamaño (píxeles). Empieza sin empuje y sin girar. */
     @Override
     public void crearNave(double vx, double vy, double angle, int size){
-        nave = new Nave("Nave", anchoMundo/2, altoMundo/2, vx, vy, angle, size,anchoMundo,altoMundo);
+        nave = new Nave("Nave", (double) anchoMundo /2 - (double) size /2, (double) altoMundo /2 - (double) size /2, vx, vy, angle, size,anchoMundo,altoMundo);
     }
 
     @Override
