@@ -25,7 +25,7 @@ public class Modelo implements IModel{
     /** Crea el objeto arriba a la izquierda (0, 0), con su velocidad, su ángulo (grados) y su tamaño (píxeles). Empieza sin empuje y sin girar. */
     @Override
     public void crearNave(double vx, double vy, double angle, int size){
-        nave = new Nave("Nave", 0, 0, vx, vy, angle, size,anchoMundo,altoMundo);
+        nave = new Nave("Nave", anchoMundo/2, altoMundo/2, vx, vy, angle, size,anchoMundo,altoMundo);
     }
 
     @Override
@@ -35,7 +35,7 @@ public class Modelo implements IModel{
 
     @Override
     public void crearMeteorito(String id, double x, double y, double vx, double vy) {
-        DinamicObject meteorito = new Meteorito(id,x,y,vx,vy,90,50,anchoMundo,altoMundo);
+        DinamicObject meteorito = new Meteorito(id,x,y,vx,vy,50,anchoMundo,altoMundo);
         meteoritos.add(meteorito);
     }
 

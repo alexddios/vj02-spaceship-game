@@ -26,9 +26,9 @@ public class Main {
                     Catalogo catalogo = new Catalogo();
                     catalogo.registrar("Planeta","res/Planet.png",1,1,1);
                     catalogo.registrar("Nave","res/Spaceship.png",1,1,1);
-                    catalogo.registrar("Nave 1","res/spaceship-03.png",1,1,1);
-                    catalogo.registrar("Nave 2","res/spaceship-07.png",1,1,1);
-                    catalogo.registrar("Nave 3","res/spaceship-12.png",1,1,1);
+                    catalogo.registrar("Meteorito 1","res/Meteorito1.png",1,1,1);
+                    catalogo.registrar("Meteorito 2","res/Meteorito2.png",1,1,1);
+                    catalogo.registrar("Meteorito 3","res/Meteorito3.png",1,1,1);
                     catalogo.registrar("Torpedo","res/Torpedo.png",1,1,1);
 
                     // 2. Tamaño del mundo: el de la pantalla, quitando al alto lo que no es lienzo.
@@ -44,6 +44,7 @@ public class Main {
                     // 3. El presenter recibe modelo y vista y lo pone todo en marcha
                     IPresenter presenter = new Presenter(model,view);
                     presenter.start();
+
                 }
         );
     }

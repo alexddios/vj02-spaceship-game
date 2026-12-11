@@ -34,9 +34,9 @@ public class Presenter implements IPresenter{
         model.crearNave(Constantes.VX, Constantes.VY, Constantes.ANGULO, Constantes.SIZE);
 
         // Meteoritos (vuelan solos): id de imagen, x, y, velocidad x, velocidad y
-        model.crearMeteorito("Nave 1",777,255,80,90);
-        model.crearMeteorito("Nave 2",897,345,14,25);
-        model.crearMeteorito("Nave 3",493,347,26,67);
+        model.crearMeteorito("Meteorito 1",777,255,80,90);
+        model.crearMeteorito("Meteorito 2",897,345,14,25);
+        model.crearMeteorito("Meteorito 3",493,347,26,67);
 
         // 2. Mostrar la ventana y poner la nave en marcha.
         //    Va después de crearla: el hilo de la vista ya la pide.
