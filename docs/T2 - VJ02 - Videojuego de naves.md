@@ -38,8 +38,9 @@ Cada objeto del juego tiene **su propio hilo** y se mueve con física **MRUA**: 
 | Torpedos con vida limitada y cadencia mínima entre disparos | Sonido y más tipos de enemigos |
 | Clase abstracta `DinamicObject` con `Nave`, `Torpedo` y `Meteorito` | Usar la imagen del planeta (ya está en el catálogo) |
 | Fuego en la cola de la nave mientras acelera | |
+| Teclado con el patrón **Command** (ver [El teclado](#el-teclado)) | |
 
-**En curso:** decidir qué hace un torpedo al llegar al borde. Ahora da la vuelta como todo lo demás, porque el salto al lado contrario está en `integrar()`, que es de la clase base. La idea es añadir un método gancho en `DinamicObject`, con el mismo patrón que `getEmpuje()`, `getGiro()` y `haExpirado()`, para que `Torpedo` pueda desaparecer en lugar de dar la vuelta.
+**Resuelto:** qué hace un torpedo al llegar al borde. El salto al lado contrario está en `integrar()`, que es de la clase base, así que se añadió el método gancho `daLaVuelta()` (con el mismo patrón que `getEmpuje()`, `getGiro()` y `haExpirado()`): `Torpedo` lo sobrescribe para desaparecer en lugar de dar la vuelta.
 
 Historial de la rama, del más antiguo al más reciente:
 
@@ -51,6 +52,7 @@ Historial de la rama, del más antiguo al más reciente:
 | `c30d2c2` | Disparos de torpedos con vida limitada y sin botones |
 | `7f20cdc` | Cadencia mínima entre disparos |
 | `8f8fbd2` | `DinamicObject` abstracta con `Nave`, `Torpedo` y `Meteorito` |
+| `00f3477` | El teclado usa el patrón Command |
 
 ---
 
@@ -112,12 +114,17 @@ vj02-spaceship-game/
     │   └── DatosDinamicObject.java  record con el estado físico en un instante
     ├── presenter/
     │   ├── IPresenter.java     Interfaz del presentador
-    │   ├── Presenter.java      Crea los objetos, traduce las teclas en órdenes y calcula los disparos
+    │   ├── Presenter.java      Crea los objetos, monta los comandos del teclado y calcula los disparos
+    │   ├── comandos/           Patrón Command: una clase por acción del jugador
+    │   │   ├── Comando.java    Interfaz con un solo método: ejecutar()
+    │   │   ├── EncenderMotor, ApagarMotor, Disparar
+    │   │   ├── GirarIzquierda, GirarDerecha, SoltarIzquierda, SoltarDerecha, DejarGirar
+    │   │   └── EstadoGiro.java Qué flechas están pulsadas; lo comparten los comandos de giro
     │   ├── Constantes.java     Valores de la nave y del torpedo, en un solo sitio
     │   └── DinamicObjectDTO.java  record (idImagen, x, y, angle, size): lo que viaja a la vista
     └── view/                   Todo lo visual
         ├── IView.java          Interfaz de la vista
-        ├── View.java           Ventana, hilo de repintado y teclado (KeyListener)
+        ├── View.java           Ventana, hilo de repintado y teclado (KeyListener que ejecuta Comandos)
         ├── SpriteSheet.java    Carga un PNG y lo recorta (igual que en Animaciones)
         ├── Sprite.java         record: imagen ya cargada + dónde y cómo pintarla
         ├── Llama.java          Fuego del motor: frames dibujados al arrancar, sin archivo
@@ -173,6 +180,11 @@ classDiagram
         <<interface>>
         +setPresenter(IPresenter)
         +start()
+        +setComandos(pulsar, soltar)
+    }
+    class Comando {
+        <<interface>>
+        +ejecutar()
     }
     class DinamicObject {
         <<abstract>>
@@ -197,6 +209,14 @@ classDiagram
     View --> IPresenter
     Runnable <|.. View
     KeyListener <|.. View
+    View --> Comando
+    Comando <|.. EncenderMotor
+    Comando <|.. GirarIzquierda
+    Comando <|.. SoltarIzquierda
+    EncenderMotor --> IPresenter
+    GirarIzquierda --> EstadoGiro
+    SoltarIzquierda --> EstadoGiro
+    Presenter ..> Comando : crea los mapas
     View --> Catalogo
     Catalogo o-- HojaInfo
     View *-- SpriteSheet
@@ -208,8 +228,8 @@ classDiagram
 | Capa | Responsabilidad |
 |------|-----------------|
 | **Modelo** (`model`) | Guarda la nave, los meteoritos y los torpedos. De cada uno sabe su posición, velocidad, aceleración, ángulo, tamaño y el **id** de su imagen. Cada objeto se mueve solo, en su hilo. No sabe nada de imágenes, de teclas ni de Swing. |
-| **Presentador** (`presenter`) | Crea los objetos y los pone en marcha. Traduce las teclas en órdenes para la nave (girar, empujar) y calcula de dónde sale cada torpedo y con qué velocidad. En cada repintado convierte cada objeto en un `DinamicObjectDTO` para la vista. |
-| **Vista** (`view`) | Carga las imágenes del `Catalogo`, monta la ventana, escucha el teclado y tiene su propio hilo de repintado. Con cada DTO busca la imagen por su id y la pinta girada y escalada. No sabe nada del modelo. |
+| **Presentador** (`presenter`) | Crea los objetos y los pone en marcha. Decide qué hace cada tecla: crea los comandos y los mapas tecla → comando que le pasa a la vista. Da las órdenes a la nave (girar, empujar) y calcula de dónde sale cada torpedo y con qué velocidad. En cada repintado convierte cada objeto en un `DinamicObjectDTO` para la vista. |
+| **Vista** (`view`) | Carga las imágenes del `Catalogo`, monta la ventana, escucha el teclado (sin saber qué hace cada tecla: ejecuta el comando que le toca) y tiene su propio hilo de repintado. Con cada DTO busca la imagen por su id y la pinta girada y escalada. No sabe nada del modelo. |
 | **Assets** (`assets`) | `Catalogo` y `HojaInfo` describen las imágenes. Aquí solo los usa la vista: el modelo no necesita los pasos porque nada está animado. |
 
 `Main` crea todas las piezas y se las inyecta. El **tamaño del mundo** se calcula una sola vez en `Main` (el de la pantalla) y se pasa al modelo y a la vista, para que el borde donde los objetos dan la vuelta coincida con el borde del lienzo.
@@ -257,6 +277,8 @@ sequenceDiagram
     Main->>V: new View(catalogo, ancho, alto)  (carga las imágenes)
     Main->>P: new Presenter(model, view)
     Main->>P: start()
+    P->>P: crear comandos y mapas tecla → comando
+    P->>V: setComandos(pulsar, soltar)
     P->>V: setPresenter(this)  (KeyListener en el lienzo)
     P->>M: crearNave(0, 0, 90°, 50)
     P->>M: crearMeteorito(...) ×3
@@ -267,6 +289,7 @@ sequenceDiagram
 1. `Main` (dentro de `SwingUtilities.invokeLater`) registra las seis imágenes y mide la pantalla. Al alto le resta `MARGEN = 58` píxeles: los que ocupan la barra de título y la barra de tareas.
 2. Crea el `Modelo` con el tamaño del mundo y la `View` con el catálogo y el mismo tamaño, y después el `Presenter`.
 3. `Presenter.start()`:
+   - Crea los comandos y los dos mapas tecla → comando (al pulsar y al soltar) y se los pasa a la vista con `view.setComandos(...)`. Va antes que nada para que la vista ya los tenga cuando llegue la primera tecla.
    - `view.setPresenter(this)`: la vista guarda el presentador y registra su `KeyListener` en el lienzo.
    - Crea la nave del jugador y los tres meteoritos.
    - `view.start()`: muestra la ventana maximizada, le da el foco al lienzo (para recibir las teclas) y arranca el hilo de repintado.
@@ -337,17 +360,38 @@ Con estos valores puede haber como mucho unos 10 torpedos a la vez (2,5 s de vid
 
 La `View` implementa `KeyListener` y lo registra en el lienzo, que es quien tiene el foco. Se usan `keyPressed` y `keyReleased`; `keyTyped` no sirve, porque las flechas no generan «tecla escrita».
 
-| Evento | Qué llama |
-|--------|-----------|
-| Pulsar ← / A | `izquierdaPulsada = true` y `presenter.girarIzquierda()` (giro −180 °/s) |
-| Pulsar → / D | `derechaPulsada = true` y `presenter.girarDerecha()` (giro +180 °/s) |
-| Soltar ← / A | Si → sigue pulsada, `girarDerecha()`; si no, `dejarGirar()` |
-| Soltar → / D | Si ← sigue pulsada, `girarIzquierda()`; si no, `dejarGirar()` |
-| Pulsar ↑ / W | `presenter.encenderMotor()` (empuje 200 px/s²) |
-| Soltar ↑ / W | `presenter.apagarMotor()` (empuje 0) |
-| Pulsar Espacio | `presenter.disparar()` |
+### Patrón Command
 
-Los dos `boolean` (`izquierdaPulsada`, `derechaPulsada`) hacen falta para el caso de mantener las dos flechas: sin ellos, al soltar una la nave dejaría de girar aunque la otra siguiera pulsada.
+La vista **no sabe qué hace cada tecla**. Cada acción del jugador es un objeto que implementa `Comando`, una interfaz con un solo método, `ejecutar()`. La vista tiene dos mapas, código de tecla → comando (uno para pulsar y otro para soltar), y solo busca y ejecuta:
+
+```java
+@Override
+public void keyPressed(KeyEvent e) {
+    Comando comando = pulsar.get(e.getKeyCode());
+    if (comando != null) {      // una tecla sin comando no hace nada
+        comando.ejecutar();
+    }
+}
+```
+
+`keyReleased` es igual, con el mapa de soltar. Los mapas los monta el `Presenter` en `start()` y se los pasa con `view.setComandos(pulsar, soltar)`. Dos teclas pueden apuntar al **mismo** comando (← y A comparten un `GirarIzquierda`):
+
+| Tecla | Al pulsar | Al soltar |
+|-------|-----------|-----------|
+| ← / A | `GirarIzquierda`: apunta que está pulsada y `presenter.girarIzquierda()` (−180 °/s) | `SoltarIzquierda`: si → sigue pulsada, `girarDerecha()`; si no, `dejarGirar()` |
+| → / D | `GirarDerecha`: apunta que está pulsada y `presenter.girarDerecha()` (+180 °/s) | `SoltarDerecha`: si ← sigue pulsada, `girarIzquierda()`; si no, `dejarGirar()` |
+| ↑ / W | `EncenderMotor`: `presenter.encenderMotor()` (empuje 200 px/s²) | `ApagarMotor`: `presenter.apagarMotor()` (empuje 0) |
+| Espacio | `Disparar`: `presenter.disparar()` | — |
+
+Para el caso de mantener las dos flechas hace falta saber cuáles están pulsadas: sin eso, al soltar una la nave dejaría de girar aunque la otra siguiera pulsada. Antes eran dos `boolean` de la vista; ahora es un objeto **`EstadoGiro`** que el `Presenter` crea una vez y comparten los cuatro comandos de giro. Solo lo tocan los eventos de teclado (el EDT), así que no necesita `volatile`.
+
+Qué se gana:
+
+- **La vista no depende de las acciones del juego.** Cambiar una tecla, poner dos para la misma acción o añadir una nueva es tocar los mapas del `Presenter`, no `View`.
+- **Cada acción está en su clase**, con su nombre: en lugar de un `switch` con lógica dentro de cada `case`.
+- **Los comandos solo llaman al presentador**: la vista sigue sin hablar con el modelo.
+
+`DejarGirar` también existe como comando, pero ahora mismo no está en ningún mapa: al soltar una flecha decide `SoltarIzquierda` o `SoltarDerecha`.
 
 El presentador no guarda el giro ni el empuje: se los pasa a la nave con `girar(gradosPorSegundo)` y `empujar(empuje)`, que solo guardan la orden en un campo `volatile`. El hilo de la nave la aplica en su siguiente paso.
 
@@ -380,7 +424,7 @@ Se gira **el pincel**, no la imagen: todo lo que se dibuje después sale girado,
 |------|---------------|----------|---------|
 | **`dinamic-object`** | `DinamicObject.start()` | `datos = integrar(datos)`, comprueba `haExpirado()` y duerme 16 ms | 1 por objeto: la nave, 3 meteoritos y hasta unos 10 torpedos |
 | **`videojuego-view`** | `View.start()` | Pide los DTO, crea los `Sprite` y se los pasa al lienzo. Duerme 16 ms | 1 |
-| **EDT** (Swing) | Swing | Ejecuta `Main`, el teclado (`keyPressed`, `keyReleased`) y `ViewPanel.paint()` | 1 |
+| **EDT** (Swing) | Swing | Ejecuta `Main`, el teclado (`keyPressed`, `keyReleased` y los comandos) y `ViewPanel.paint()` | 1 |
 
 `videojuego-view` es **daemon**. Los hilos de los objetos no lo son, pero la ventana usa `EXIT_ON_CLOSE`, que termina la JVM con todos sus hilos al cerrarla.
 
@@ -478,7 +522,7 @@ Solo tiene constructor: usa los valores por defecto de la base.
 
 #### `Presenter` (implementa `IPresenter`)
 - Recibe el modelo y la vista en el constructor: no los crea.
-- `start()`: `view.setPresenter(this)` → `crearNave(...)` → tres `crearMeteorito(...)` → `view.start()` → `play()`.
+- `start()`: comandos y mapas → `view.setComandos(...)` → `view.setPresenter(this)` → `crearNave(...)` → tres `crearMeteorito(...)` → `view.start()` → `play()`.
 - `play()` (privado): arranca la nave y los meteoritos.
 - Las órdenes de giro y motor llaman a `girar()` y `empujar()` de la nave con los valores de `Constantes`.
 - `motorEncendido()` pregunta a la nave (`Nave.motorEncendido()`, que es `empuje > 0`).
@@ -494,6 +538,18 @@ El modelo solo sabe si el motor está encendido; cómo se ve es cosa de la vista
 - `disparar()`: ver [Los disparos](#los-disparos).
 - `getNave()`, `getMeteoritos()` y `getTorpedos()` convierten los objetos del modelo en `DinamicObjectDTO` (la posición se pasa a `int`).
 
+### Paquete `presenter.comandos`
+
+| Clase | Qué hace al ejecutarse |
+|-------|------------------------|
+| `Comando` | Interfaz: `void ejecutar()`. |
+| `EncenderMotor`, `ApagarMotor`, `Disparar`, `DejarGirar` | Llaman al método del presentador con el mismo nombre. |
+| `GirarIzquierda`, `GirarDerecha` | Llaman a `girarIzquierda()` / `girarDerecha()` y apuntan en `EstadoGiro` que esa flecha está pulsada. |
+| `SoltarIzquierda`, `SoltarDerecha` | Quitan la marca en `EstadoGiro` y giran hacia la otra flecha si sigue pulsada, o llaman a `dejarGirar()`. |
+| `EstadoGiro` | Dos `boolean` con getters y setters: qué flechas de giro están pulsadas. |
+
+Todos reciben el `IPresenter` en el constructor: no conocen la clase `Presenter` ni el modelo.
+
 #### `Constantes`
 Clase `final` con constructor privado que reúne los valores de la nave y del torpedo (ver [Parámetros](#parámetros)).
 
@@ -507,13 +563,15 @@ Clase `final` con constructor privado que reúne los valores de la nave y del to
 |--------|-------------|
 | `void setPresenter(IPresenter)` | Inyecta el presentador. |
 | `void start()` | Muestra la ventana y arranca el hilo de repintado. |
+| `void setComandos(Map<Integer, Comando> pulsar, Map<Integer, Comando> soltar)` | Inyecta los mapas tecla → comando del teclado. |
 
 #### `View` (implementa `IView`, `Runnable`, `KeyListener`)
 - El constructor recibe el `Catalogo` y el tamaño del mundo, crea una `SpriteSheet` por id y un `JFrame` ("Videojuego", `EXIT_ON_CLOSE`) con el `ViewPanel` del tamaño del mundo.
 - `setPresenter()` guarda el presentador y registra la vista como `KeyListener` del lienzo.
 - `start()`: `pack()`, ventana maximizada, `setVisible(true)`, foco al lienzo y lanza el hilo daemon `videojuego-view`.
 - `run()`: torpedos → meteoritos → nave, cada uno convertido en `Sprite` con `crearSprite(dto)`; se los pasa al lienzo y duerme `FRAME_MS = 16` ms.
-- `keyPressed()` y `keyReleased()`: ver [El teclado](#el-teclado).
+- `setComandos()` guarda los dos mapas.
+- `keyPressed()` y `keyReleased()`: buscan el comando de la tecla y lo ejecutan (ver [El teclado](#el-teclado)).
 
 #### `SpriteSheet`
 Idéntica a la de las [animaciones con sprites](https://github.com/alexddios/vj01-sprite-animations/blob/main/docs/T2%20-%20VJ01%20-%20Animaciones%20con%20sprites.md#spritesheet). Aquí todas las imágenes tienen un solo frame, así que siempre se pide `getFrame(0)`.

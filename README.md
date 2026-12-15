@@ -31,8 +31,9 @@ Las imágenes se cargan con rutas relativas (`res/...`), así que hay que ejecut
 |---|---|
 | `assets` | `Catalogo` y `HojaInfo`: qué imágenes hay. Solo datos |
 | `model` | `DinamicObject` (clase abstracta con el hilo y la física) y sus subclases `Nave`, `Torpedo` y `Meteorito`; `DatosDinamicObject` (estado físico inmutable) y `Modelo` |
-| `presenter` | `Presenter` (traduce las teclas en órdenes y calcula los disparos), `Constantes` y `DinamicObjectDTO` |
-| `view` | `View` (ventana, hilo de repintado y teclado), `ViewPanel` (lienzo con doble buffer que pinta cada objeto girado), `SpriteSheet` y `Sprite` |
+| `presenter` | `Presenter` (monta los comandos del teclado y calcula los disparos), `Constantes` y `DinamicObjectDTO` |
+| `presenter.comandos` | Patrón **Command**: `Comando` y una clase por acción (`EncenderMotor`, `Disparar`, `GirarIzquierda`, `SoltarIzquierda`…), más `EstadoGiro` |
+| `view` | `View` (ventana, hilo de repintado y teclado: busca el comando de cada tecla y lo ejecuta), `ViewPanel` (lienzo con doble buffer que pinta cada objeto girado), `SpriteSheet` y `Sprite` |
 | `res` | Las imágenes en PNG |
 
 ## Documentación
