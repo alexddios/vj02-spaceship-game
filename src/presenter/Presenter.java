@@ -2,10 +2,14 @@ package presenter;
 
 import model.DinamicObject;
 import model.IModel;
+import presenter.comandos.*;
 import view.IView;
 
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Presenter: coordina modelo y vista. Es el único que habla con los dos.
@@ -24,10 +28,40 @@ public class Presenter implements IPresenter{
         this.view = view;
     }
 
-    /** Arranque del programa: conecta la vista, crea la nave y pone todo en marcha. */
+    /** Arranque del programa: crea los comandos del teclado, conecta la vista, crea la nave y pone todo en marcha. */
     @Override
     public void start(){
-        // 1. La vista necesita al presenter para pedirle qué pintar y para avisarle de las teclas
+        // Comandos: uno por acción. Los cuatro de giro comparten el mismo EstadoGiro (qué flechas están pulsadas).
+        Comando encender = new EncenderMotor(this);
+        Comando disparar = new Disparar(this);
+        Comando apagar = new ApagarMotor(this);
+        EstadoGiro estadoGiro = new EstadoGiro();
+        Comando girarIzquierda = new GirarIzquierda(this,estadoGiro);
+        Comando girarDerecha = new GirarDerecha(this,estadoGiro);
+        Comando soltarIzquierda = new SoltarIzquierda(this,estadoGiro);
+        Comando soltarDerecha = new SoltarDerecha(this,estadoGiro);
+
+        // Mapas código de tecla → comando. Dos teclas pueden compartir el mismo comando (←/A, →/D, ↑/W).
+        Map<Integer,Comando> pulsar = new HashMap<>();
+        Map<Integer,Comando> soltar = new HashMap<>();
+
+        pulsar.put(KeyEvent.VK_W,encender);
+        pulsar.put(KeyEvent.VK_UP,encender);
+        pulsar.put(KeyEvent.VK_SPACE,disparar);
+        soltar.put(KeyEvent.VK_W,apagar);
+        soltar.put(KeyEvent.VK_UP,apagar);
+        pulsar.put(KeyEvent.VK_A,girarIzquierda);
+        pulsar.put(KeyEvent.VK_LEFT,girarIzquierda);
+        soltar.put(KeyEvent.VK_A,soltarIzquierda);
+        soltar.put(KeyEvent.VK_LEFT,soltarIzquierda);
+        pulsar.put(KeyEvent.VK_D,girarDerecha);
+        pulsar.put(KeyEvent.VK_RIGHT,girarDerecha);
+        soltar.put(KeyEvent.VK_D,soltarDerecha);
+        soltar.put(KeyEvent.VK_RIGHT,soltarDerecha);
+
+        view.setComandos(pulsar,soltar);
+
+        // 1. La vista necesita al presenter para pedirle qué pintar (las teclas ya las gestionan los comandos)
         view.setPresenter(this);
 
         // Nave del jugador: también antes de mostrar la vista, porque su hilo ya la pide
