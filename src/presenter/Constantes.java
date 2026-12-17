@@ -11,7 +11,7 @@ public final class Constantes {
     public static final double ANGULO = 270;   // ángulo inicial en grados (0 = derecha, 90 = abajo, 270 = arriba)
 
     // Motor
-    public static final double THRUST = 300;  // empuje del motor mientras se pulsa ↑, en píxeles por segundo al cuadrado
+    public static final double THRUST = 200;  // empuje del motor mientras se pulsa ↑, en píxeles por segundo al cuadrado
 
     // Giro
     public static final double GIRO = 180;    // grados por segundo (positivo = derecha, negativo = izquierda)
@@ -20,7 +20,7 @@ public final class Constantes {
     public static final int SIZE = 50;        // lado del cuadrado de la nave en pantalla, en píxeles
 
     // Torpedo
-    public static final int SIZE_TORPEDO = 20;
+    public static final int SIZE_TORPEDO = 50;
 
     public static final int VELOCIDAD_DISPARO = 300;   // velocidad de salida respecto a la nave, en píxeles por segundo
     public static final int DISTANCIA_DISPARO = SIZE;  // a qué distancia del centro de la nave nace, hacia donde apunta, en píxeles

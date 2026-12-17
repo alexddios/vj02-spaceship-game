@@ -37,9 +37,14 @@ public abstract class DinamicObject implements Runnable {
      * Pide que el objeto aparezca en (x, y), conservando velocidad y ángulo. Se llama desde otro hilo
      * (el de colisiones): solo deja el recado y lo aplica el hilo del objeto en su siguiente paso.
      */
-    public void reaparecer(double x, double y){
-        DatosDinamicObject d = datos;
-        pendiente = new DatosDinamicObject(System.nanoTime(),x,y,d.speedX(),d.speedY(),0,0,d.angle());
+    // Versión corta: "usa la velocidad que ya llevabas"
+    public void reaparecer(double x, double y) {
+        reaparecer(x, y, datos.speedX(), datos.speedY());
+    }
+
+    // Versión larga: hace el trabajo de verdad
+    public void reaparecer(double x, double y, double vx, double vy) {
+        pendiente = new DatosDinamicObject(System.nanoTime(), x, y, vx, vy, 0, 0, datos.angle());
     }
 
     /**

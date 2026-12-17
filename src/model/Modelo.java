@@ -7,7 +7,6 @@ import model.objetos.Meteorito;
 import model.objetos.Nave;
 import model.objetos.Planeta;
 import model.objetos.Torpedo;
-import config.Mundo;
 import model.motor.MotorFisico;
 
 import java.util.ArrayList;
@@ -37,6 +36,9 @@ public class Modelo implements IModel{
     private final Random random = new Random();   // dónde reaparece un asteroide destruido
 
     private final Rejilla rejilla;          // cuadrantes para buscar choques sin comparar con todo
+    private static final long PROTECCION = 3_000_000_000L;   // 3 segundos, en nanosegundos
+    private long inicioProteccion;
+    private static final double DISTANCIA_MINIMA = 1500;
 
 
     public Modelo(int anchoMundo, int altoMundo,List<Planeta> planetas, MotorFisico motorNave,MotorFisico motorMeteorito, MotorFisico motorTorpedo){
@@ -102,6 +104,7 @@ public class Modelo implements IModel{
     public void iniciarColisiones() {
         Thread hilo = new Thread(new Colisiones(this),"colisiones");
         hilo.setDaemon(true);
+        inicioProteccion = System.nanoTime();
         hilo.start();
     }
 
@@ -109,7 +112,7 @@ public class Modelo implements IModel{
      * Una pasada: si un torpedo toca un asteroide, el torpedo muere y el asteroide se reutiliza
      * apareciendo en otro punto del mapa. La nave todavía no choca.
      */
-    public void comprobarColisiones() {
+    public void  comprobarColisiones() {
         // 1. Vaciar y volver a repartir los asteroides
         rejilla.limpiar();
         for (DinamicObject m : meteoritos) {
@@ -121,10 +124,34 @@ public class Modelo implements IModel{
             for (DinamicObject m : rejilla.cercanos(t)) {
                 if (t.chocaCon(m)) {
                     t.stop();
-                    m.reaparecer(random.nextDouble(anchoMundo), random.nextDouble(altoMundo));
+                    reutilizar(m);
                     break;      // este torpedo ya está gastado
                 }
             }
         }
+        // 3. La nave
+        if (nave != null) {
+            boolean protegida = System.nanoTime() - inicioProteccion < PROTECCION;
+            for (DinamicObject m : rejilla.cercanos(nave)) {
+                if (protegida) {
+                    reutilizar(m);
+                } else if (nave.chocaCon(m)) {
+                    nave.reaparecer((double) anchoMundo /2 - (double) nave.getSize() /2, (double) altoMundo /2 - (double) nave.getSize() /2, 0, 0);
+                    reutilizar(m);
+                    inicioProteccion = System.nanoTime();
+                    break;
+                }
+            }
+        }
+    }
+    /** Manda el asteroide a otro punto del mapa, lejos de la nave. */
+    private void reutilizar(DinamicObject m) {
+        double x;
+        double y;
+        do {
+            x = random.nextDouble(anchoMundo);
+            y = random.nextDouble(altoMundo);
+        } while (nave != null && Math.hypot(x - nave.getX(), y - nave.getY()) < DISTANCIA_MINIMA);
+        m.reaparecer(x, y);
     }
 }
