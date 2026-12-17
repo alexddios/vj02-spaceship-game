@@ -20,28 +20,15 @@ public class MotorGravedad extends MotorBasico{
 
     @Override
     protected double gravedadX(double x, double y) {
-        double total = 0;
-        for (Planeta p : planetas) {
-            // del centro de la nave al centro de este planeta
-            double dx = p.x() + p.size() / 2.0 - (x + radio);
-            double dy = p.y() + p.size() /2.0 - (y+radio);
-            double distancia = Math.hypot(dx, dy);
-            // solo tira si llego a su alcance
-            if (distancia > 1 && distancia < p.alcance()) {
-                double radioPlaneta = p.size() / 2.0;
-// dentro del planeta no sigue creciendo: como mucho, la de la superficie
-                double d = Math.max(distancia, radioPlaneta);
-                double proporcion = radioPlaneta / d;
-                double fuerza = p.gravedad() * proporcion * proporcion;
-
-                total += fuerza * dx / distancia;
-            }
-        }
-        return total;
+        return gravedad(x, y, true);
     }
 
     @Override
     protected double gravedadY(double x, double y) {
+        return gravedad(x, y, false);
+    }
+
+    private double gravedad(double x, double y, boolean componenteX) {
         double total = 0;
         for (Planeta p : planetas) {
             // del centro de la nave al centro de este planeta
@@ -56,7 +43,7 @@ public class MotorGravedad extends MotorBasico{
                 double proporcion = radioPlaneta / d;
                 double fuerza = p.gravedad() * proporcion * proporcion;
 
-                total += fuerza * dy / distancia;
+                total += fuerza * (componenteX ? dx : dy) / distancia;
             }
         }
         return total;
