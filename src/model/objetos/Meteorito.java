@@ -1,4 +1,4 @@
-package model;
+package model.objetos;
 
 import model.motor.MotorFisico;
 

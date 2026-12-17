@@ -1,16 +1,16 @@
 package model.motor;
 
-import model.Planeta;
 
+import model.objetos.Planeta;
 import java.util.List;
 
 /**
- * Como el básico, pero con un punto que atrae siempre con la misma fuerza.
- * El centro se da como la posición (esquina de arriba a la izquierda) que dejaría el objeto centrado.
+ * Como el básico, pero los planetas atraen. Cada uno según su gravedad (la de su superficie), que
+ * disminuye con el cuadrado de la distancia, y solo hasta su alcance.
  */
 public class MotorGravedad extends MotorBasico{
     private final List<Planeta> planetas;
-    private final double radio;
+    private final double radio;   // medio lado del objeto, para medir desde su centro
 
     public MotorGravedad(int anchoMundo, int altoMundo, boolean daLaVuelta, List<Planeta> planetas, double radio) {
         super(anchoMundo, altoMundo, daLaVuelta);
@@ -28,6 +28,7 @@ public class MotorGravedad extends MotorBasico{
         return gravedad(x, y, false);
     }
 
+    /** Suma el tirón de todos los planetas; devuelve la parte en x o en y. */
     private double gravedad(double x, double y, boolean componenteX) {
         double total = 0;
         for (Planeta p : planetas) {
@@ -38,7 +39,7 @@ public class MotorGravedad extends MotorBasico{
             // solo tira si llego a su alcance
             if (distancia > 1 && distancia < p.alcance()) {
                 double radioPlaneta = p.size() / 2.0;
-// dentro del planeta no sigue creciendo: como mucho, la de la superficie
+                // dentro del planeta no sigue creciendo: como mucho, la de la superficie
                 double d = Math.max(distancia, radioPlaneta);
                 double proporcion = radioPlaneta / d;
                 double fuerza = p.gravedad() * proporcion * proporcion;

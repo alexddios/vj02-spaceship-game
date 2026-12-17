@@ -1,4 +1,4 @@
-package model;
+package model.objetos;
 
 /**
  * Un planeta. No se mueve, así que solo son números: qué imagen usa en el Catalogo,

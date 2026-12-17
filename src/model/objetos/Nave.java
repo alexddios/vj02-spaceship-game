@@ -1,9 +1,9 @@
-package model;
+package model.objetos;
 
 import model.motor.MotorFisico;
 
 /**
- * La nave del jugador: un DinamicObject con motor y giro que manda el jugador.
+ * La nave del jugador: un DinamicObject con propulsor y giro que manda el jugador.
  * Guarda el empuje y el giro que pide con empujar() y girar(); el DinamicObject los lee en cada paso
  * a través de getEmpuje() y getGiro(), que aquí devuelven esos valores (en la base devuelven 0).
  */

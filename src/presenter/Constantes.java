@@ -1,7 +1,7 @@
 package presenter;
 
 /**
- * Constantes de la nave del jugador, todas juntas para poder ajustarlas desde un solo sitio.
+ * Constantes del juego (nave, torpedo y asteroides), todas juntas para poder ajustarlas desde un solo sitio.
  * Unidades: píxeles, segundos y grados.
  */
 public final class Constantes {
@@ -26,6 +26,9 @@ public final class Constantes {
     public static final int DISTANCIA_DISPARO = SIZE;  // a qué distancia del centro de la nave nace, hacia donde apunta, en píxeles
     public static final double VIDA_TORPEDO = 2.5;     // segundos que vive antes de desaparecer
     public static final double CADENCIA_DISPARO = 0.25;  // segundos mínimos entre un disparo y el siguiente
+
+    // Asteroides
+    public static final int NUM_METEORITOS = 300;   // cada uno tiene su propio hilo
     private Constantes() {
         // Clase de constantes: no se instancia
     }

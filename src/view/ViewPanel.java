@@ -1,5 +1,6 @@
 package view;
 
+import view.sprites.Sprite;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
@@ -7,16 +8,19 @@ import java.util.List;
 
 /**
  * Lienzo donde se pinta el juego.
- * No conoce el modelo: solo recibe una lista de Sprite (imagen y dónde dibujarla).
+ * No conoce el modelo: solo recibe una lista de Sprite (imagen y dónde dibujarla), con posiciones
+ * del mundo, y la posición de la cámara.
  */
 public class ViewPanel extends Canvas {
     // volatile: lo escribe el hilo de la View (setSprites) y lo lee el hilo que pinta (paint)
     private volatile List<Sprite> sprites;
 
+    // Esquina de arriba a la izquierda de la parte del mundo que se ve
     private volatile int camaraX;
     private volatile int camaraY;
-    private BufferedImage fondo;
+    private BufferedImage fondo;   // se repite como baldosas por todo el mapa
 
+    /** Dónde está la cámara; se usa en el siguiente repintado. */
     public void setCamara(int x, int y){
         camaraX = x;
         camaraY = y;
@@ -43,7 +47,9 @@ public class ViewPanel extends Canvas {
         // 2. Fondo (borra el frame anterior; sin esto la nave dejaría rastro)
         gb.setColor(Color.BLACK);
         gb.fillRect(0, 0, getWidth(), getHeight());
+        // A partir de aquí se pinta en coordenadas del mundo: se resta la cámara
         gb.translate(-camaraX,-camaraY);
+        // Solo las baldosas de fondo que se ven, empezando en la primera que asoma
         int ancho = fondo.getWidth();
         int alto = fondo.getHeight();
         for (int x = camaraX-camaraX % ancho; x<camaraX+getWidth(); x += ancho){
@@ -76,6 +82,7 @@ public class ViewPanel extends Canvas {
     @Override
     public void update(Graphics g){ paint(g);}
 
+    /** La imagen de fondo ya cargada. */
     public  void setFondo(BufferedImage fondo){
         this.fondo = fondo;
     }

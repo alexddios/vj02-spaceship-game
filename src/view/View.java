@@ -1,5 +1,8 @@
 package view;
 
+import view.sprites.Llama;
+import view.sprites.Sprite;
+import view.sprites.SpriteSheet;
 import assets.Catalogo;
 import assets.HojaInfo;
 import presenter.DinamicObjectDTO;
@@ -45,7 +48,8 @@ public class View implements IView, Runnable, KeyListener {
 
     /**
      * @param catalogo             catálogo de hojas ya rellenado; lo crea Main y se lo pasa a la vista
-     * @param anchoMundo,altoMundo tamaño del lienzo en píxeles; el mismo que recibe el modelo
+     * @param anchoVista,altoVista tamaño del lienzo en píxeles (lo que se ve)
+     * @param anchoMundo,altoMundo tamaño del mapa en píxeles; el mismo que recibe el modelo
      */
     public View(Catalogo catalogo, int anchoVista, int altoVista, int anchoMundo, int altoMundo) {
         // 1. Cargar todas las hojas del catálogo (una SpriteSheet por id), una sola vez al arrancar
@@ -85,7 +89,8 @@ public class View implements IView, Runnable, KeyListener {
     /**
      * Hilo de la vista: sin parar, mientras la ventana esté abierta, convierte lo que dice el Presenter
      * (un DTO por nave) en una lista nueva de Sprite y se la pasa al lienzo para que repinte.
-     * La nave del jugador se añade la última para que quede encima de las demás.
+     * El orden es el de pintado: planetas, torpedos, meteoritos y la nave encima.
+     * La cámara sigue a la nave, sin salirse del mapa.
      */
     @Override
     public void run() {

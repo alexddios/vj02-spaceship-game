@@ -1,4 +1,4 @@
-package model;
+package model.objetos;
 
 /**
  * Estado físico del objeto en un instante: cuándo es, dónde está, a qué velocidad va, cuánto acelera

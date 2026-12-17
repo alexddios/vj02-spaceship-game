@@ -1,4 +1,4 @@
-package view;
+package view.sprites;
 
 import java.awt.*;
 import java.awt.geom.Path2D;

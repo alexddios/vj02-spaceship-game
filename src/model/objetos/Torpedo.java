@@ -1,10 +1,10 @@
-package model;
+package model.objetos;
 
 import model.motor.MotorFisico;
 
 /**
  * El torpedo que dispara la nave: un DinamicObject que desaparece cuando se le acaba la vida o llega al borde del mundo.
- * No tiene motor ni giro (los valores por defecto de la base), así que vuela por inercia con la velocidad con la que sale.
+ * No tiene empuje ni giro (los valores por defecto de la base), así que vuela por inercia con la velocidad con la que sale.
  */
 public class Torpedo extends DinamicObject{
     private final double vida;           // segundos que vive desde que se crea; 0 = no expira

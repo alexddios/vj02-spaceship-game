@@ -1,15 +1,17 @@
 package config;
 
-import model.Planeta;
 
+import model.objetos.Planeta;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Cómo es el mundo del juego: su tamaño y lo que hay en él. */
 public class Mundo {
     public static final int ANCHO = 5000;
     public static final int ALTO = 5000;
     // Píxeles por segundo² que vale cada m/s². Con 15, la Tierra tira con 147 y el empuje de la nave es 200.
     private static final double ESCALA_GRAVEDAD = 15;
+    /** Los planetas del mapa. La lista la comparten el modelo (para pintarlos) y el motor de la nave. */
     public static List<Planeta> crearPlanetas(){
         List<Planeta> planetas = new ArrayList<>();
         //                       id, x, y (esquina de arriba a la izquierda), tamaño, gravedad, alcance

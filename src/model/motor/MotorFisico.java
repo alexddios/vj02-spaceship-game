@@ -1,6 +1,7 @@
 package model.motor;
 
-import model.DatosDinamicObject;
+import model.objetos.DatosDinamicObject;
+
 
 /**
  * Cómo se mueve un objeto (patrón Strategy). DinamicObject no hace las cuentas: se las pide

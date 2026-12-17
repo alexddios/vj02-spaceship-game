@@ -1,4 +1,4 @@
-package view;
+package view.sprites;
 
 import java.awt.image.BufferedImage;
 

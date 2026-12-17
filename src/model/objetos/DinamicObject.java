@@ -1,4 +1,4 @@
-package model;
+package model.objetos;
 
 import model.motor.MotorFisico;
 
@@ -29,6 +29,18 @@ public abstract class DinamicObject implements Runnable {
 
     private final int anchoMundo;
     private final int altoMundo;
+
+    // "Recado" de reaparecer(): posición nueva sin aplicar (null si no hay). Así a "datos" solo le escribe su propio hilo.
+    private volatile DatosDinamicObject pendiente;
+
+    /**
+     * Pide que el objeto aparezca en (x, y), conservando velocidad y ángulo. Se llama desde otro hilo
+     * (el de colisiones): solo deja el recado y lo aplica el hilo del objeto en su siguiente paso.
+     */
+    public void reaparecer(double x, double y){
+        DatosDinamicObject d = datos;
+        pendiente = new DatosDinamicObject(System.nanoTime(),x,y,d.speedX(),d.speedY(),0,0,d.angle());
+    }
 
     /**
      * @param x,y   posición inicial en píxeles
@@ -66,7 +78,12 @@ public abstract class DinamicObject implements Runnable {
     @Override
     public void run() {
         while (running) {
-            datos = integrar(datos);
+            if (pendiente != null){
+                datos = pendiente;
+                pendiente = null;
+            }else {
+                datos = integrar(datos);
+            }
             // Si se le ha acabado la vida (solo el Torpedo), el while termina y el hilo acaba
             if (haExpirado()) { running = false; }
             try {
@@ -97,11 +114,6 @@ public abstract class DinamicObject implements Runnable {
         return nuevo;
     }
 
-    /**
-     * true si al llegar al borde del mundo el objeto sale por el lado contrario (wrap-around).
-     * Por defecto sí (Nave y Meteorito); el Torpedo lo sobrescribe con false y entonces integrar() marca fueraDelMundo.
-     */
-
     public String getIdImagen() { return idImagen; }
     public int getSize() { return size; }
     public double getX() { return datos.posX(); }
@@ -128,7 +140,7 @@ public abstract class DinamicObject implements Runnable {
         return 0;
     }
 
-    /** Velocidad angular, en grados por segundo. Por defecto 0 (no gira); la Nave lo sobrescribe. */
+    /** Velocidad angular, en grados por segundo. Por defecto 0 (no gira); Nave y Meteorito lo sobrescriben. */
     protected double getGiro() {
         return 0;
     }
@@ -141,5 +153,22 @@ public abstract class DinamicObject implements Runnable {
     /** true si el objeto ha llegado al borde del mundo y no da la vuelta (solo pasa si su motor no da la vuelta). */
     public boolean isFueraDelMundo() {
         return fueraDelMundo;
+    }
+
+    /** true si este objeto está tocando al otro (los dos se tratan como círculos). */
+    public boolean chocaCon(DinamicObject otro) {
+        // Cada uno se lee una sola vez, para no mezclar la x de un paso con la y del siguiente
+        DatosDinamicObject a = this.datos;
+        DatosDinamicObject b = otro.datos;
+
+        // distancia en X y en Y entre los dos CENTROS
+        double dx = (a.posX() + size / 2.0) - (b.posX() + otro.size / 2.0);
+        double dy = (a.posY() + size / 2.0) - (b.posY() + otro.size / 2.0);
+
+        // en línea recta
+        double distancia = Math.hypot(dx, dy);
+
+        // ¿están más cerca que la suma de los dos radios?
+        return distancia < size / 2.0 + otro.size / 2.0;
     }
 }

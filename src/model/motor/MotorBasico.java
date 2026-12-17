@@ -1,6 +1,7 @@
 package model.motor;
 
-import model.DatosDinamicObject;
+import model.objetos.DatosDinamicObject;
+
 
 /**
  * Movimiento normal (MRUA): empuje hacia donde mira el objeto, inercia y giro.
@@ -49,8 +50,7 @@ public class MotorBasico implements MotorFisico {
         }
 
 
-        // Giro: avanza el ángulo con la velocidad angular que llega como parámetro
-        // velocidad angular de este paso, en grados por segundo
+        // Giro: el ángulo avanza con la velocidad angular (grados por segundo) que llega como parámetro
         double nuevoAng = d.angle() + giro * dt;       // ángulo + velocidad · tiempo
 
         return new DatosDinamicObject(ahora, nuevaX, nuevaY, nuevaVx, nuevaVy, accX, accY,nuevoAng);

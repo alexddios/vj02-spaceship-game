@@ -1,16 +1,15 @@
 package presenter;
 
-import model.DinamicObject;
+import model.objetos.DinamicObject;
+import model.objetos.Planeta;
+import config.Mundo;
+import config.Recursos;
 import model.IModel;
-import model.Planeta;
 import presenter.comandos.*;
 import view.IView;
 
 import java.awt.event.KeyEvent;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Presenter: coordina modelo y vista. Es el único que habla con los dos.
@@ -68,10 +67,18 @@ public class Presenter implements IPresenter{
         // Nave del jugador: también antes de mostrar la vista, porque su hilo ya la pide
         model.crearNave(Constantes.VX, Constantes.VY, Constantes.ANGULO, Constantes.SIZE);
 
-        // Meteoritos (vuelan solos): id de imagen, x, y, velocidad x, velocidad y
-        model.crearMeteorito("Meteorito 1",777,255,80,90,30,180);
-        model.crearMeteorito("Meteorito 2",897,345,14,25,90,-90);
-        model.crearMeteorito("Meteorito 3",493,347,26,67,120,30);
+        // Meteoritos (vuelan solos): imagen, posición, velocidad, tamaño y giro al azar
+        Random random = new Random();
+        for (int i = 0; i < Constantes.NUM_METEORITOS; i++) {
+            String id = "Meteorito " + (random.nextInt(Recursos.NUM_VARIANTES_METEORITO) + 1);
+            double x = random.nextDouble(Mundo.ANCHO);
+            double y = random.nextDouble(Mundo.ALTO);
+            double vx = random.nextDouble(-80, 80);
+            double vy = random.nextDouble(-80,80);
+            int size = random.nextInt(30, 121);
+            double giro = random.nextDouble(-180,181);   // negativo: gira al revés
+            model.crearMeteorito(id, x, y, vx, vy, size, giro);
+        }
 
         // 2. Mostrar la ventana y poner la nave en marcha.
         //    Va después de crearla: el hilo de la vista ya la pide.
@@ -79,7 +86,7 @@ public class Presenter implements IPresenter{
         play();
     }
 
-    /** El planeta no gira, por eso el ángulo es 0. */
+    /** Un DTO por cada planeta. No giran, por eso el ángulo es 0. */
     @Override
     public List<DinamicObjectDTO> getPlanetas() {
         List<DinamicObjectDTO> dtos = new ArrayList<>();
@@ -96,12 +103,13 @@ public class Presenter implements IPresenter{
         return new DinamicObjectDTO(a.getIdImagen(), (int) a.getX(), (int) a.getY(), a.getAngle(), a.getSize());
     }
 
-    /** Pone en marcha la nave del jugador y los meteoritos. Los torpedos se arrancan solos al crearse. */
+    /** Pone en marcha la nave, los meteoritos y el hilo de colisiones. Los torpedos se arrancan solos al crearse. */
     private void play() {
         model.getNave().start();
         for (DinamicObject d: model.getMeteoritos()){
             d.start();
         }
+        model.iniciarColisiones();
     }
 
 

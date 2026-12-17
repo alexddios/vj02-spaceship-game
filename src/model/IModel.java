@@ -1,13 +1,16 @@
 package model;
 
+import model.objetos.DinamicObject;
+import model.objetos.Nave;
+import model.objetos.Planeta;
 import java.util.List;
 
 /** Lo que el Presenter puede pedirle al modelo. */
 public interface IModel {
-    /** Crea la nave del jugador en la esquina de arriba a la izquierda, con su velocidad, su ángulo (grados) y su tamaño (píxeles). Empieza sin empuje y sin girar. */
+    /** Crea la nave del jugador en el centro del mundo, con su velocidad, su ángulo (grados) y su tamaño (píxeles). Empieza sin empuje y sin girar. */
     void crearNave(double vx, double vy, double angle, int size);
 
-    /** El planeta (null si todavía no se ha creado). */
+    /** Los planetas del mapa. */
     List<Planeta> getPlanetas();
 
     /** La nave del jugador (null si todavía no se ha creado). */
@@ -23,6 +26,7 @@ public interface IModel {
      * @param giro  velocidad de giro en grados por segundo (negativa = hacia el otro lado)
      */
     void crearMeteorito(String id, double x, double y, double vx, double vy, int size, double giro);
+
     /** Los meteoritos (lo que vuela solo), en orden de creación. */
     List<DinamicObject> getMeteoritos();
 
@@ -40,4 +44,7 @@ public interface IModel {
 
     /** Los torpedos que hay en vuelo, en orden de creación. */
     List<DinamicObject> getTorpedos();
+
+    /** Empieza a comprobar los choques. Se llama cuando ya están creados los objetos. */
+    void iniciarColisiones();
 }

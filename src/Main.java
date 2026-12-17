@@ -1,8 +1,8 @@
+import model.objetos.Planeta;
 import assets.Catalogo;
 import config.Recursos;
 import model.IModel;
 import model.Modelo;
-import model.Planeta;
 import model.motor.MotorBasico;
 import model.motor.MotorFisico;
 import model.motor.MotorGravedad;
@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * Punto de entrada: crea todas las piezas y se las pasa a quien las necesita (inyección de dependencias).
- * Es el único sitio donde se configura qué imágenes hay y cómo son.
+ * Aquí se decide qué motor usa cada cosa; las imágenes están en config.Recursos y el mapa en config.Mundo.
  */
 public class Main {
     // Píxeles de la altura de la pantalla que NO son lienzo: barra de título, panel de botones y barra de tareas
@@ -30,18 +30,18 @@ public class Main {
         SwingUtilities.invokeLater(
                 () -> {
                     // 1. El catálogo: qué imágenes hay. Va primero porque la vista lo necesita al crearse.
-                    //    id, ruta, columnas, filas, pasos
                     Catalogo catalogo = Recursos.crearCatalogo();
 
-                    // 2. Tamaño del mundo: el de la pantalla, quitando al alto lo que no es lienzo.
-                    //    Se calcula aquí y se pasa a modelo y vista para que siempre coincidan.
+                    // 2. Tamaño de la ventana: el de la pantalla, quitando al alto lo que no es lienzo.
+                    //    El mundo es mucho mayor (config.Mundo) y la cámara enseña un trozo.
                     Dimension pantalla = Toolkit.getDefaultToolkit().getScreenSize();
                     int ancho = pantalla.width;
                     int alto = pantalla.height - MARGEN;
 
                     List<Planeta> planetas = Mundo.crearPlanetas();
 
-                    // El modelo solo guarda números; la vista recibe además el catálogo para cargar las imágenes
+                    // Motores (patrón Strategy): solo la nave tiene gravedad; los torpedos no dan la vuelta.
+                    // El modelo solo guarda números; la vista recibe además el catálogo para cargar las imágenes.
                     MotorFisico motorNave = new MotorGravedad(Mundo.ANCHO, Mundo.ALTO, true,planetas, Constantes.SIZE/2.0);
                     MotorFisico motorMeteorito = new MotorBasico(Mundo.ANCHO, Mundo.ALTO, true);
                     MotorFisico motorTorpedo = new MotorBasico(Mundo.ANCHO, Mundo.ALTO, false);
