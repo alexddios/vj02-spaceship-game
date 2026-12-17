@@ -93,7 +93,9 @@ public class View implements IView, Runnable, KeyListener {
         while (true) {
             List<Sprite> sprites = new ArrayList<>();
             // El planeta va el primero para que todo lo demás pase por encima
-            sprites.add(crearSprite(presenter.getPlaneta()));
+            for (DinamicObjectDTO dto : presenter.getPlanetas()){
+                sprites.add(crearSprite(dto));
+            }
             for (DinamicObjectDTO dto : presenter.getTorpedos()) {
                 sprites.add(crearSprite(dto));
             }

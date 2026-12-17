@@ -19,9 +19,6 @@ public final class Constantes {
     // Aspecto
     public static final int SIZE = 50;        // lado del cuadrado de la nave en pantalla, en píxeles
 
-    // Planeta del centro
-    public static final int SIZE_PLANETA = 150;   // lado del cuadrado en el que se pinta, en píxeles
-
     // Torpedo
     public static final int SIZE_TORPEDO = 20;
 

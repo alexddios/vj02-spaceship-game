@@ -1,35 +1,52 @@
 package model.motor;
 
+import model.Planeta;
+
+import java.util.List;
+
 /**
  * Como el básico, pero con un punto que atrae siempre con la misma fuerza.
  * El centro se da como la posición (esquina de arriba a la izquierda) que dejaría el objeto centrado.
  */
 public class MotorGravedad extends MotorBasico{
-    private static final double G = 100;   // px/s²; menor que el empuje de la nave, para poder escapar
-    private final double centroX;
-    private final double centroY;
+    private final List<Planeta> planetas;
+    private final double radio;
 
-    public MotorGravedad(int anchoMundo, int altoMundo, boolean daLaVuelta,double centroX,double centroY) {
+    public MotorGravedad(int anchoMundo, int altoMundo, boolean daLaVuelta, List<Planeta> planetas, double radio) {
         super(anchoMundo, altoMundo, daLaVuelta);
-        this.centroX = centroX;
-        this.centroY = centroY;
+        this.planetas = planetas;
+        this.radio = radio;
     }
 
     @Override
     protected double gravedadX(double x, double y) {
-        double dx = centroX - x;                 // cuánto falta hasta el centro
-        double dy = centroY - y;
-        double distancia = Math.hypot(dx, dy);
-        if (distancia < 1) return 0;            // ya está en el centro
-        return G * dx / distancia;          // la parte de G que va en X
+        double total = 0;
+        for (Planeta p : planetas) {
+            // del centro de la nave al centro de este planeta
+            double dx = p.x() + p.size() / 2.0 - (x + radio);
+            double dy = p.y() + p.size() /2.0 - (y+radio);
+            double distancia = Math.hypot(dx, dy);
+            // solo tira si llego a su alcance
+            if (distancia > 1 && distancia < p.alcance()) {
+                total += p.gravedad() * dx / distancia;
+            }
+        }
+        return total;
     }
 
     @Override
     protected double gravedadY(double x, double y) {
-        double dx = centroX - x;                 // cuánto falta hasta el centro
-        double dy = centroY - y;
-        double distancia = Math.hypot(dx, dy);
-        if (distancia < 1) return 0;            // ya está en el centro
-        return G * dy / distancia;          // la parte de G que va en Y
+        double total = 0;
+        for (Planeta p : planetas) {
+            // del centro de la nave al centro de este planeta
+            double dx = p.x() + p.size() / 2.0 - (x + radio);
+            double dy = p.y() + p.size() /2.0 - (y+radio);
+            double distancia = Math.hypot(dx, dy);
+            // solo tira si llego a su alcance
+            if (distancia > 1 && distancia < p.alcance()) {
+                total += p.gravedad() * dy / distancia;
+            }
+        }
+        return total;
     }
 }

@@ -8,7 +8,7 @@ public interface IPresenter {
     void start();
 
     /** Imagen y posición del planeta. La vista lo pide en cada repintado. */
-    DinamicObjectDTO getPlaneta();
+    List<DinamicObjectDTO> getPlanetas();
 
     /** Id de la imagen y posición de la nave del jugador. La vista lo pide en cada repintado. */
     DinamicObjectDTO getNave();

@@ -65,9 +65,6 @@ public class Presenter implements IPresenter{
         // 1. La vista necesita al presenter para pedirle qué pintar (las teclas ya las gestionan los comandos)
         view.setPresenter(this);
 
-        // Planeta: también antes de mostrar la vista
-        model.crearPlaneta("Planeta", Constantes.SIZE_PLANETA);
-
         // Nave del jugador: también antes de mostrar la vista, porque su hilo ya la pide
         model.crearNave(Constantes.VX, Constantes.VY, Constantes.ANGULO, Constantes.SIZE);
 
@@ -84,9 +81,12 @@ public class Presenter implements IPresenter{
 
     /** El planeta no gira, por eso el ángulo es 0. */
     @Override
-    public DinamicObjectDTO getPlaneta() {
-        Planeta p = model.getPlaneta();
-        return new DinamicObjectDTO(p.idImagen(), (int) p.x(), (int) p.y(), 0, p.size());
+    public List<DinamicObjectDTO> getPlanetas() {
+        List<DinamicObjectDTO> dtos = new ArrayList<>();
+        for (Planeta p : model.getPlanetas()) {
+            dtos.add(new DinamicObjectDTO(p.idImagen(), (int) p.x(), (int) p.y(), 0,p.size()));
+        }
+        return dtos;
     }
 
     /** Id de la imagen y posición actuales de la nave del jugador, para que la vista la pinte. */

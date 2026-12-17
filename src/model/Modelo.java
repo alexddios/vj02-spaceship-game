@@ -12,7 +12,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public class Modelo implements IModel{
     private Nave nave;      // la nave del jugador
-    private Planeta planeta;
     private List<DinamicObject> meteoritos = new ArrayList<>();   // los objetos que vuelan solos
     // Los torpedos en vuelo. Se añaden desde el hilo del teclado mientras el hilo de repintado
     // recorre la lista, por eso es CopyOnWriteArrayList: un ArrayList lanzaría ConcurrentModificationException.
@@ -25,9 +24,12 @@ public class Modelo implements IModel{
     private final MotorFisico motorMeteorito;
     private final MotorFisico motorTorpedo;
 
-    public Modelo(int anchoMundo, int altoMundo, MotorFisico motorNave,MotorFisico motorMeteorito, MotorFisico motorTorpedo){
+    private final List<Planeta> planetas;
+
+    public Modelo(int anchoMundo, int altoMundo,List<Planeta> planetas, MotorFisico motorNave,MotorFisico motorMeteorito, MotorFisico motorTorpedo){
         this.anchoMundo = anchoMundo;
         this.altoMundo = altoMundo;
+        this.planetas = planetas;
         this.motorNave = motorNave;
         this.motorMeteorito = motorMeteorito;
         this.motorTorpedo = motorTorpedo;
@@ -38,14 +40,10 @@ public class Modelo implements IModel{
         nave = new Nave("Nave", (double) anchoMundo /2 - (double) size /2, (double) altoMundo /2 - (double) size /2, vx, vy, angle, size,anchoMundo,altoMundo, motorNave);
     }
 
-    @Override
-    public void crearPlaneta(String id, int size) {
-        planeta = new Planeta(id, (anchoMundo - size) / 2.0, (altoMundo - size) / 2.0, size);
-    }
 
     @Override
-    public Planeta getPlaneta() {
-        return planeta;
+    public List<Planeta> getPlanetas() {
+        return planetas;
     }
 
     @Override

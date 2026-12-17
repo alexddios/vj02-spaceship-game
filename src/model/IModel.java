@@ -7,11 +7,8 @@ public interface IModel {
     /** Crea la nave del jugador en la esquina de arriba a la izquierda, con su velocidad, su ángulo (grados) y su tamaño (píxeles). Empieza sin empuje y sin girar. */
     void crearNave(double vx, double vy, double angle, int size);
 
-    /** Crea el planeta en el centro del mundo, con ese tamaño en píxeles. */
-    void crearPlaneta(String id, int size);
-
     /** El planeta (null si todavía no se ha creado). */
-    Planeta getPlaneta();
+    List<Planeta> getPlanetas();
 
     /** La nave del jugador (null si todavía no se ha creado). */
     Nave getNave();
