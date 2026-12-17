@@ -1,6 +1,10 @@
 import assets.Catalogo;
 import model.IModel;
 import model.Modelo;
+import model.motor.MotorBasico;
+import model.motor.MotorFisico;
+import model.motor.MotorGravedad;
+import presenter.Constantes;
 import presenter.IPresenter;
 import presenter.Presenter;
 import view.IView;
@@ -38,7 +42,10 @@ public class Main {
                     int alto = pantalla.height - MARGEN;
 
                     // El modelo solo guarda números; la vista recibe además el catálogo para cargar las imágenes
-                    IModel model = new Modelo(ancho,alto);
+                    MotorFisico motorNave = new MotorGravedad(ancho, alto, true, (ancho - Constantes.SIZE) / 2.0, (alto - Constantes.SIZE) / 2.0);
+                    MotorFisico motorMeteorito = new MotorBasico(ancho, alto, true);
+                    MotorFisico motorTorpedo = new MotorBasico(ancho, alto, false);
+                    IModel model = new Modelo(ancho, alto, motorNave, motorMeteorito, motorTorpedo);
                     IView view = new View(catalogo, ancho, alto);
 
                     // 3. El presenter recibe modelo y vista y lo pone todo en marcha

@@ -1,12 +1,14 @@
 package model;
 
+import model.motor.MotorFisico;
+
 /**
  * Objeto que se mueve por el mundo (clase base de Nave, Torpedo y Meteorito): el id de su imagen en el Catalogo (ej. "Nave") y su estado físico (DatosDinamicObject).
  * Con su propio hilo, cada MS milisegundos calcula cuánto tiempo (dt) ha pasado y mueve el objeto
- * con MRUA, como BasicPhysicsEngine de MVCGameEngine. Así la velocidad va en píxeles por segundo
+ * con el MotorFisico que recibe, como BasicPhysicsEngine de MVCGameEngine. Así la velocidad va en píxeles por segundo
  * y no depende de lo rápido que gire el hilo.
- * La aceleración sale del empuje y del ángulo: sin empuje no hay aceleración y la velocidad se mantiene (inercia).
- * El empuje y el giro los da getEmpuje() y getGiro(): aquí valen 0 y la clase Nave los sobrescribe con los del jugador.
+ * Cómo se mueve (inercia, gravedad, bordes) lo decide el motor.
+ * El empuje y el giro los da getEmpuje() y getGiro(): aquí valen 0; Nave los sobrescribe y Meteorito sobrescribe el giro.
  */
 public abstract class DinamicObject implements Runnable {
     private static final int MS = 16;                  // ~60 pasos por segundo
@@ -22,7 +24,7 @@ public abstract class DinamicObject implements Runnable {
 
     // volatile: lo pone a true integrar() (hilo del objeto) y lo lee haExpirado() / la vista a través del modelo
     private volatile boolean fueraDelMundo = false;
-
+    private final MotorFisico motor;
 
 
     private final int anchoMundo;
@@ -35,13 +37,14 @@ public abstract class DinamicObject implements Runnable {
      * @param size  lado del cuadrado que ocupa el objeto, en píxeles
      * El motor empieza apagado y no gira: lo cambian empujar() y girar().
      */
-    public DinamicObject(String idImagen, double x, double y, double vx, double vy, double angle, int size, int anchoMundo, int altoMundo) {
+    public DinamicObject(String idImagen, double x, double y, double vx, double vy, double angle, int size, int anchoMundo, int altoMundo, MotorFisico motor) {
         this.size = size;
         this.idImagen = idImagen;
         this.datos = new DatosDinamicObject(System.nanoTime(), x, y, vx, vy, 0, 0, angle);   // accX y accY empiezan en 0: se calculan en cada paso
         this.anchoMundo = anchoMundo;
         this.altoMundo = altoMundo;
         this.running = false;
+        this.motor = motor;
     }
 
     /** Arranca el hilo. Si ya está en marcha no hace nada (evita crear dos hilos). */
@@ -75,64 +78,29 @@ public abstract class DinamicObject implements Runnable {
     }
 
     /**
-     * Un paso de movimiento. Devuelve los datos nuevos; no toca los antiguos.
-     * Aceleración: sale del empuje y del ángulo actual (accX = empuje·cos, accY = empuje·sin).
-     * Movimiento (MRUA): v1 = v0 + a·dt  y  x1 = x0 + (v0 + v1)/2 · dt.
-     * Giro: el ángulo avanza con la velocidad angular que pide el jugador: ángulo1 = ángulo0 + giro·dt.
+     * Un paso de movimiento. Las cuentas las hace el motor (patrón Strategy); aquí solo se calcula
+     * el tiempo transcurrido y se mira si el objeto ha quedado fuera del mundo.
+     * Devuelve los datos nuevos; no toca los antiguos.
      */
     private DatosDinamicObject integrar(DatosDinamicObject d) {
         long ahora = System.nanoTime();
         double dt = Math.min((ahora - d.timeStamp()) / NANOS_POR_SEGUNDO, DT_MAX);
 
-        double empuje = getEmpuje();     // se lee una sola vez: la Nave lo cambia desde otro hilo y accX y accY deben usar el mismo valor
+        // El motor hace las cuentas
+        DatosDinamicObject nuevo = motor.mover(d, ahora, dt, getEmpuje(), getGiro());
 
-        double accX = Math.cos(Math.toRadians(d.angle())) * empuje;
-        double accY = Math.sin(Math.toRadians(d.angle())) * empuje;
-
-        double nuevaVx = d.speedX() + accX * dt;
-        double nuevaVy = d.speedY() + accY * dt;
-
-        double nuevaX = d.posX() + (d.speedX() + nuevaVx) * 0.5 * dt;   // velocidad media
-        double nuevaY = d.posY() + (d.speedY() + nuevaVy) * 0.5 * dt;
-
-        if (nuevaX > anchoMundo || nuevaX < 0) {
-            if (daLaVuelta()) {
-                if (nuevaX > anchoMundo) {
-                    nuevaX = 0;
-                } else {
-                    nuevaX = anchoMundo;
-                }
-            } else {
-                fueraDelMundo = true;
-            }
+        // Si ha quedado fuera del mundo (solo le pasa a quien no da la vuelta)
+        if (nuevo.posX() > anchoMundo || nuevo.posX() < 0
+                || nuevo.posY() > altoMundo || nuevo.posY() < 0) {
+            fueraDelMundo = true;
         }
-        if (nuevaY > altoMundo || nuevaY < 0) {
-            if (daLaVuelta()) {
-                if (nuevaY > altoMundo) {
-                    nuevaY = 0;
-                } else {
-                    nuevaY = altoMundo;
-                }
-            } else {
-                fueraDelMundo = true;
-            }
-        }
-
-
-        // Giro: se lee una sola vez con getGiro() (la Nave lo cambia desde otro hilo)
-        double nuevaVelAng = getGiro();                       // velocidad angular de este paso, en grados por segundo
-        double nuevoAng = d.angle() + nuevaVelAng * dt;       // ángulo + velocidad · tiempo
-
-        return new DatosDinamicObject(ahora, nuevaX, nuevaY, nuevaVx, nuevaVy, accX, accY,nuevoAng);
+        return nuevo;
     }
 
     /**
      * true si al llegar al borde del mundo el objeto sale por el lado contrario (wrap-around).
      * Por defecto sí (Nave y Meteorito); el Torpedo lo sobrescribe con false y entonces integrar() marca fueraDelMundo.
      */
-    protected boolean daLaVuelta(){
-        return true;
-    }
 
     public String getIdImagen() { return idImagen; }
     public int getSize() { return size; }
@@ -170,7 +138,7 @@ public abstract class DinamicObject implements Runnable {
         return false;
     }
 
-    /** true si el objeto ha llegado al borde del mundo y no da la vuelta (solo pasa con daLaVuelta() == false). */
+    /** true si el objeto ha llegado al borde del mundo y no da la vuelta (solo pasa si su motor no da la vuelta). */
     public boolean isFueraDelMundo() {
         return fueraDelMundo;
     }

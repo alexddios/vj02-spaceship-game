@@ -91,6 +91,8 @@ public class View implements IView, Runnable, KeyListener {
         int vueltaLlama = 0;   // cuenta las vueltas para saber qué frame de la llama toca
         while (true) {
             List<Sprite> sprites = new ArrayList<>();
+            // El planeta va el primero para que todo lo demás pase por encima
+            sprites.add(crearSprite(presenter.getPlaneta()));
             for (DinamicObjectDTO dto : presenter.getTorpedos()) {
                 sprites.add(crearSprite(dto));
             }

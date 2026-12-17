@@ -1,5 +1,7 @@
 package model;
 
+import model.motor.MotorFisico;
+
 /**
  * La nave del jugador: un DinamicObject con motor y giro que manda el jugador.
  * Guarda el empuje y el giro que pide con empujar() y girar(); el DinamicObject los lee en cada paso
@@ -15,8 +17,8 @@ public class Nave extends DinamicObject{
     private volatile double empuje;
 
 
-    public Nave(String idImagen, double x, double y, double vx, double vy, double angle, int size, int anchoMundo, int altoMundo){
-        super(idImagen, x, y, vx, vy, angle, size, anchoMundo, altoMundo);
+    public Nave(String idImagen, double x, double y, double vx, double vy, double angle, int size, int anchoMundo, int altoMundo, MotorFisico motor){
+        super(idImagen, x, y, vx, vy, angle, size, anchoMundo, altoMundo,motor);
     }
     /**
      * Pide al objeto que gire a esa velocidad hasta que se le diga otra cosa.

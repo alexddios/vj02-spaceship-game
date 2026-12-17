@@ -2,6 +2,7 @@ package presenter;
 
 import model.DinamicObject;
 import model.IModel;
+import model.Planeta;
 import presenter.comandos.*;
 import view.IView;
 
@@ -64,18 +65,28 @@ public class Presenter implements IPresenter{
         // 1. La vista necesita al presenter para pedirle qué pintar (las teclas ya las gestionan los comandos)
         view.setPresenter(this);
 
+        // Planeta: también antes de mostrar la vista
+        model.crearPlaneta("Planeta", Constantes.SIZE_PLANETA);
+
         // Nave del jugador: también antes de mostrar la vista, porque su hilo ya la pide
         model.crearNave(Constantes.VX, Constantes.VY, Constantes.ANGULO, Constantes.SIZE);
 
         // Meteoritos (vuelan solos): id de imagen, x, y, velocidad x, velocidad y
-        model.crearMeteorito("Meteorito 1",777,255,80,90);
-        model.crearMeteorito("Meteorito 2",897,345,14,25);
-        model.crearMeteorito("Meteorito 3",493,347,26,67);
+        model.crearMeteorito("Meteorito 1",777,255,80,90,30,180);
+        model.crearMeteorito("Meteorito 2",897,345,14,25,90,-90);
+        model.crearMeteorito("Meteorito 3",493,347,26,67,120,30);
 
         // 2. Mostrar la ventana y poner la nave en marcha.
         //    Va después de crearla: el hilo de la vista ya la pide.
         view.start();
         play();
+    }
+
+    /** El planeta no gira, por eso el ángulo es 0. */
+    @Override
+    public DinamicObjectDTO getPlaneta() {
+        Planeta p = model.getPlaneta();
+        return new DinamicObjectDTO(p.idImagen(), (int) p.x(), (int) p.y(), 0, p.size());
     }
 
     /** Id de la imagen y posición actuales de la nave del jugador, para que la vista la pinte. */

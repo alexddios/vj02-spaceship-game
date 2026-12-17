@@ -11,13 +11,16 @@ public final class Constantes {
     public static final double ANGULO = 270;   // ángulo inicial en grados (0 = derecha, 90 = abajo, 270 = arriba)
 
     // Motor
-    public static final double THRUST = 200;  // empuje del motor mientras se pulsa ↑, en píxeles por segundo al cuadrado
+    public static final double THRUST = 300;  // empuje del motor mientras se pulsa ↑, en píxeles por segundo al cuadrado
 
     // Giro
     public static final double GIRO = 180;    // grados por segundo (positivo = derecha, negativo = izquierda)
 
     // Aspecto
     public static final int SIZE = 50;        // lado del cuadrado de la nave en pantalla, en píxeles
+
+    // Planeta del centro
+    public static final int SIZE_PLANETA = 150;   // lado del cuadrado en el que se pinta, en píxeles
 
     // Torpedo
     public static final int SIZE_TORPEDO = 20;

@@ -7,18 +7,25 @@ public interface IModel {
     /** Crea la nave del jugador en la esquina de arriba a la izquierda, con su velocidad, su ángulo (grados) y su tamaño (píxeles). Empieza sin empuje y sin girar. */
     void crearNave(double vx, double vy, double angle, int size);
 
+    /** Crea el planeta en el centro del mundo, con ese tamaño en píxeles. */
+    void crearPlaneta(String id, int size);
+
+    /** El planeta (null si todavía no se ha creado). */
+    Planeta getPlaneta();
+
     /** La nave del jugador (null si todavía no se ha creado). */
     Nave getNave();
 
     /**
-     * Crea una nave que vuela sola y la añade a la lista. No tiene motor: se mueve por inercia con su velocidad inicial.
+     * Crea un meteorito, que vuela solo y gira sobre sí mismo, y lo añade a la lista. No tiene empuje.
      *
      * @param id    id de su imagen en el Catalogo
      * @param x,y   posición inicial en píxeles
      * @param vx,vy velocidad en píxeles por segundo
+     * @param size  tamaño en píxeles
+     * @param giro  velocidad de giro en grados por segundo (negativa = hacia el otro lado)
      */
-    void crearMeteorito(String id, double x, double y, double vx, double vy);
-
+    void crearMeteorito(String id, double x, double y, double vx, double vy, int size, double giro);
     /** Los meteoritos (lo que vuela solo), en orden de creación. */
     List<DinamicObject> getMeteoritos();
 
