@@ -28,7 +28,13 @@ public class MotorGravedad extends MotorBasico{
             double distancia = Math.hypot(dx, dy);
             // solo tira si llego a su alcance
             if (distancia > 1 && distancia < p.alcance()) {
-                total += p.gravedad() * dx / distancia;
+                double radioPlaneta = p.size() / 2.0;
+// dentro del planeta no sigue creciendo: como mucho, la de la superficie
+                double d = Math.max(distancia, radioPlaneta);
+                double proporcion = radioPlaneta / d;
+                double fuerza = p.gravedad() * proporcion * proporcion;
+
+                total += fuerza * dx / distancia;
             }
         }
         return total;
@@ -44,7 +50,13 @@ public class MotorGravedad extends MotorBasico{
             double distancia = Math.hypot(dx, dy);
             // solo tira si llego a su alcance
             if (distancia > 1 && distancia < p.alcance()) {
-                total += p.gravedad() * dy / distancia;
+                double radioPlaneta = p.size() / 2.0;
+// dentro del planeta no sigue creciendo: como mucho, la de la superficie
+                double d = Math.max(distancia, radioPlaneta);
+                double proporcion = radioPlaneta / d;
+                double fuerza = p.gravedad() * proporcion * proporcion;
+
+                total += fuerza * dy / distancia;
             }
         }
         return total;
