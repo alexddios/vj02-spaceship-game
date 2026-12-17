@@ -34,19 +34,23 @@ public class Main {
                     catalogo.registrar("Meteorito 2","res/Meteorito2.png",1,1,1);
                     catalogo.registrar("Meteorito 3","res/Meteorito3.png",1,1,1);
                     catalogo.registrar("Torpedo","res/Torpedo.png",1,1,1);
+                    catalogo.registrar("Fondo","res/Fondo.png",1,1,1);
 
                     // 2. Tamaño del mundo: el de la pantalla, quitando al alto lo que no es lienzo.
                     //    Se calcula aquí y se pasa a modelo y vista para que siempre coincidan.
                     Dimension pantalla = Toolkit.getDefaultToolkit().getScreenSize();
                     int ancho = pantalla.width;
                     int alto = pantalla.height - MARGEN;
+                    int anchoMundo = 5000;
+                    int altoMundo = 5000;
 
                     // El modelo solo guarda números; la vista recibe además el catálogo para cargar las imágenes
-                    MotorFisico motorNave = new MotorGravedad(ancho, alto, true, (ancho - Constantes.SIZE) / 2.0, (alto - Constantes.SIZE) / 2.0);
-                    MotorFisico motorMeteorito = new MotorBasico(ancho, alto, true);
-                    MotorFisico motorTorpedo = new MotorBasico(ancho, alto, false);
-                    IModel model = new Modelo(ancho, alto, motorNave, motorMeteorito, motorTorpedo);
-                    IView view = new View(catalogo, ancho, alto);
+                    MotorFisico motorNave = new MotorGravedad(anchoMundo, altoMundo, true,
+                            (anchoMundo - Constantes.SIZE) / 2.0, (altoMundo - Constantes.SIZE) / 2.0);
+                    MotorFisico motorMeteorito = new MotorBasico(anchoMundo, altoMundo, true);
+                    MotorFisico motorTorpedo = new MotorBasico(anchoMundo, altoMundo, false);
+                    IModel model = new Modelo(anchoMundo, altoMundo, motorNave, motorMeteorito, motorTorpedo);
+                    IView view = new View(catalogo, ancho, alto, anchoMundo, altoMundo);
 
                     // 3. El presenter recibe modelo y vista y lo pone todo en marcha
                     IPresenter presenter = new Presenter(model,view);

@@ -47,7 +47,7 @@ public class View implements IView, Runnable, KeyListener {
      * @param catalogo             catálogo de hojas ya rellenado; lo crea Main y se lo pasa a la vista
      * @param anchoMundo,altoMundo tamaño del lienzo en píxeles; el mismo que recibe el modelo
      */
-    public View(Catalogo catalogo, int anchoMundo, int altoMundo) {
+    public View(Catalogo catalogo, int anchoVista, int altoVista, int anchoMundo, int altoMundo) {
         // 1. Cargar todas las hojas del catálogo (una SpriteSheet por id), una sola vez al arrancar
         this.hojas = new HashMap<>();
 
@@ -62,7 +62,8 @@ public class View implements IView, Runnable, KeyListener {
         this.anchoMundo = anchoMundo;
         this.altoMundo = altoMundo;
         viewer = new ViewPanel();
-        viewer.setPreferredSize(new Dimension(anchoMundo, altoMundo));
+        viewer.setFondo(hojas.get("Fondo").getFrame(0));
+        viewer.setPreferredSize(new Dimension(anchoVista, altoVista));
 
         frame = new JFrame("Videojuego");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -101,6 +102,12 @@ public class View implements IView, Runnable, KeyListener {
             }
 
             DinamicObjectDTO nave = presenter.getNave();
+            int camaraX = nave.x() + nave.size() / 2 - viewer.getWidth() / 2;
+            int camaraY = nave.y() + nave.size() / 2 - viewer.getHeight()/2;
+            camaraX = Math.max(0,Math.min(camaraX,anchoMundo-viewer.getWidth()));
+            camaraY = Math.max(0,Math.min(camaraY,altoMundo-viewer.getHeight()));
+            viewer.setCamara(camaraX,camaraY);
+
             // La llama va antes que la nave para que la nave tape su base
             if (presenter.motorEncendido()) {
                 sprites.add(crearLlama(nave, vueltaLlama / VUELTAS_POR_FRAME_LLAMA));

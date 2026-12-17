@@ -13,6 +13,15 @@ public class ViewPanel extends Canvas {
     // volatile: lo escribe el hilo de la View (setSprites) y lo lee el hilo que pinta (paint)
     private volatile List<Sprite> sprites;
 
+    private volatile int camaraX;
+    private volatile int camaraY;
+    private BufferedImage fondo;
+
+    public void setCamara(int x, int y){
+        camaraX = x;
+        camaraY = y;
+    }
+
     /** Recibe todo lo que hay que pintar, en orden (lo último queda encima), y pide un repintado. */
     public void setSprites(List<Sprite> sprites){
         this.sprites=sprites;
@@ -34,6 +43,14 @@ public class ViewPanel extends Canvas {
         // 2. Fondo (borra el frame anterior; sin esto la nave dejaría rastro)
         gb.setColor(Color.BLACK);
         gb.fillRect(0, 0, getWidth(), getHeight());
+        gb.translate(-camaraX,-camaraY);
+        int ancho = fondo.getWidth();
+        int alto = fondo.getHeight();
+        for (int x = camaraX-camaraX % ancho; x<camaraX+getWidth(); x += ancho){
+            for (int y = camaraY - camaraY % alto; y <camaraY + getHeight(); y += alto){
+                gb.drawImage(fondo,x,y,null);
+            }
+        }
 
         // 3. Cada objeto: (x, y) es su esquina de arriba a la izquierda y se pinta escalado a size x size
         for (Sprite s: actuales) {
@@ -58,4 +75,8 @@ public class ViewPanel extends Canvas {
     /** Por defecto update() borra el Canvas antes de pintar, lo que provoca parpadeo; aquí se pinta directamente. */
     @Override
     public void update(Graphics g){ paint(g);}
+
+    public  void setFondo(BufferedImage fondo){
+        this.fondo = fondo;
+    }
 }
