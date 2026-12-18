@@ -20,10 +20,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public class Modelo implements IModel{
     private Nave nave;      // la nave del jugador
-    private List<DinamicObject> meteoritos = new ArrayList<>();   // los objetos que vuelan solos
+    private final List<DinamicObject> meteoritos = new ArrayList<>();   // los objetos que vuelan solos
     // Los torpedos en vuelo. Se añaden desde el hilo del teclado mientras el hilo de repintado
     // recorre la lista, por eso es CopyOnWriteArrayList: un ArrayList lanzaría ConcurrentModificationException.
-    private List<DinamicObject> torpedos = new CopyOnWriteArrayList<>();
+    private final List<DinamicObject> torpedos = new CopyOnWriteArrayList<>();
 
     private final int anchoMundo;
     private final int altoMundo;

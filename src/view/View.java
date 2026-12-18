@@ -23,7 +23,8 @@ import java.util.Map;
  * Vista: la ventana. Contiene el lienzo (ViewPanel), donde se pinta el juego.
  * Es la única parte del programa que tiene imágenes: al crearse carga las hojas del Catalogo.
  * Tiene su propio hilo, que cada FRAME_MS pide al Presenter qué hay y dónde está,
- * saca la imagen de cada una y le pasa al lienzo la lista de Sprite.
+ * saca la imagen de cada una, actualiza la cámara (con zona muerta: solo se mueve si la nave
+ * se acerca a un cuarto de pantalla del borde) y le pasa al lienzo la lista de Sprite.
  * También escucha el teclado (KeyListener), pero no sabe qué hace cada tecla: busca el código de la tecla
  * en dos mapas (uno al pulsar y otro al soltar) y ejecuta el Comando que encuentra (patrón Command).
  * Los mapas los crea el Presenter y se los pasa con setComandos.
@@ -45,6 +46,14 @@ public class View implements IView, Runnable, KeyListener {
 
     private Map<Integer, Comando> pulsar;
     private Map<Integer, Comando> soltar;
+
+    private int camaraX;
+    private int camaraY;
+    private boolean camaraColocada = false;
+    // Si la nave se mueve más de esto (en píxeles) entre dos frames, no está volando: ha reaparecido
+    private static final int SALTO_NAVE = 200;
+    private int ultimaNaveX;
+    private int ultimaNaveY;
 
     /**
      * @param catalogo             catálogo de hojas ya rellenado; lo crea Main y se lo pasa a la vista
@@ -90,7 +99,9 @@ public class View implements IView, Runnable, KeyListener {
      * Hilo de la vista: sin parar, mientras la ventana esté abierta, convierte lo que dice el Presenter
      * (un DTO por nave) en una lista nueva de Sprite y se la pasa al lienzo para que repinte.
      * El orden es el de pintado: planetas, torpedos, meteoritos y la nave encima.
-     * La cámara sigue a la nave, sin salirse del mapa.
+     * La cámara se centra en la nave al empezar (y si salta de golpe al reaparecer) y después tiene
+     * una zona muerta: solo se mueve cuando la nave se acerca a menos de un cuarto de pantalla del borde,
+     * sin salirse del mapa.
      */
     @Override
     public void run() {
@@ -109,8 +120,35 @@ public class View implements IView, Runnable, KeyListener {
             }
 
             DinamicObjectDTO nave = presenter.getNave();
-            int camaraX = nave.x() + nave.size() / 2 - viewer.getWidth() / 2;
-            int camaraY = nave.y() + nave.size() / 2 - viewer.getHeight()/2;
+            // Si es el primer frame o la nave salta de golpe (al reaparecer), centramos la cámara en ella
+            boolean saltoGrande = camaraColocada
+                    && (Math.abs(nave.x() - ultimaNaveX) > SALTO_NAVE
+                        || Math.abs(nave.y() - ultimaNaveY) > SALTO_NAVE);
+            if (!camaraColocada || saltoGrande) {
+                camaraX = nave.x() + nave.size() / 2 - viewer.getWidth() / 2;
+                camaraY = nave.y() + nave.size() / 2 - viewer.getHeight() / 2;
+                camaraColocada = true;
+            }
+            ultimaNaveX = nave.x();
+            ultimaNaveY = nave.y();
+
+            // Zona muerta: la cámara solo se mueve si la nave se acerca a un cuarto de pantalla del borde
+            int margenX = viewer.getWidth() / 4;
+            if (nave.x() < camaraX + margenX){
+                camaraX = nave.x() - margenX;
+            }
+            if (nave.x() + nave.size() > camaraX + viewer.getWidth() - margenX){
+                camaraX = nave.x() + nave.size() - viewer.getWidth() + margenX;
+            }
+
+            int margenY = viewer.getHeight() / 4;
+            if (nave.y() < camaraY + margenY){
+                camaraY = nave.y() - margenY;
+            }
+            if (nave.y() + nave.size() > camaraY + viewer.getHeight() - margenY){
+                camaraY = nave.y() + nave.size() - viewer.getHeight() + margenY;
+            }
+
             camaraX = Math.max(0,Math.min(camaraX,anchoMundo-viewer.getWidth()));
             camaraY = Math.max(0,Math.min(camaraY,altoMundo-viewer.getHeight()));
             viewer.setCamara(camaraX,camaraY);
