@@ -40,5 +40,7 @@ public interface IPresenter {
 
     /** Imagen y posición de cada torpedo en vuelo. La vista lo pide en cada repintado. */
     List<DinamicObjectDTO> getTorpedos();
+
+    int getVidas();
 }
 

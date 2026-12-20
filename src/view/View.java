@@ -152,6 +152,7 @@ public class View implements IView, Runnable, KeyListener {
             camaraX = Math.max(0,Math.min(camaraX,anchoMundo-viewer.getWidth()));
             camaraY = Math.max(0,Math.min(camaraY,altoMundo-viewer.getHeight()));
             viewer.setCamara(camaraX,camaraY);
+            viewer.setVidas(presenter.getVidas());
 
             // La llama va antes que la nave para que la nave tape su base
             if (presenter.motorEncendido()) {

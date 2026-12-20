@@ -47,4 +47,6 @@ public interface IModel {
 
     /** Empieza a comprobar los choques. Se llama cuando ya están creados los objetos. */
     void iniciarColisiones();
+
+    int getVidas();
 }

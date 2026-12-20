@@ -28,7 +28,7 @@ public final class Constantes {
     public static final double CADENCIA_DISPARO = 0.25;  // segundos mínimos entre un disparo y el siguiente
 
     // Asteroides
-    public static final int NUM_METEORITOS = 300;   // cada uno tiene su propio hilo
+    public static final int NUM_METEORITOS = 100;   // cada uno tiene su propio hilo
     private Constantes() {
         // Clase de constantes: no se instancia
     }

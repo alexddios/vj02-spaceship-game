@@ -19,6 +19,7 @@ public class ViewPanel extends Canvas {
     private volatile int camaraX;
     private volatile int camaraY;
     private BufferedImage fondo;   // se repite como baldosas por todo el mapa
+    private volatile int vidas;
 
     /** Dónde está la cámara; se usa en el siguiente repintado. */
     public void setCamara(int x, int y){
@@ -71,6 +72,15 @@ public class ViewPanel extends Canvas {
                 g2.setTransform(original);                             // dejarlo como estaba
             }
         }
+        gb.translate(camaraX, camaraY);          // deshace la cámara (el contrario de lo que hiciste arriba)
+        gb.setColor(Color.WHITE);
+        gb.setFont(new Font("Arial", Font.BOLD, 24));
+        gb.drawString("Vidas: " + vidas, 20, 40);
+        if (vidas <= 0) {
+            gb.setFont(new Font("Arial", Font.BOLD, 72));
+            int anchoTexto = gb.getFontMetrics().stringWidth("GAME OVER");
+            gb.drawString("GAME OVER", (getWidth() - anchoTexto) / 2, getHeight() / 2);
+        }
 
         gb.dispose();   // soltar el pincel del buffer
 
@@ -85,5 +95,9 @@ public class ViewPanel extends Canvas {
     /** La imagen de fondo ya cargada. */
     public  void setFondo(BufferedImage fondo){
         this.fondo = fondo;
+    }
+
+    public void setVidas(int vidas) {
+        this.vidas=vidas;
     }
 }

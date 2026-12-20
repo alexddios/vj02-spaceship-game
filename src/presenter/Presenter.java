@@ -146,7 +146,8 @@ public class Presenter implements IPresenter{
     /** Si la nave del jugador lleva el motor encendido. */
     @Override
     public boolean motorEncendido() {
-        return model.getNave().motorEncendido();
+        // Sin vidas la nave está parada: no se pinta la llama aunque la tecla siga pulsada
+        return model.getVidas() > 0 && model.getNave().motorEncendido();
     }
 
     /** Un DTO por cada meteorito, con su imagen y posición actuales. */
@@ -162,6 +163,10 @@ public class Presenter implements IPresenter{
     /** Crea un torpedo por delante de la nave: sale hacia donde apunta, con la velocidad de la nave más la de disparo. No dispara si no ha pasado CADENCIA_DISPARO desde el anterior. */
     @Override
     public void disparar() {
+        // Sin vidas la partida ha terminado: no se dispara
+        if (model.getVidas() <= 0) {
+            return;
+        }
         // Cadencia: si no ha pasado el tiempo mínimo desde el último disparo, no se dispara
         long ahora = System.nanoTime();
         if ((ahora - ultimoDisparo) / 1_000_000_000.0 < Constantes.CADENCIA_DISPARO) {
@@ -195,5 +200,10 @@ public class Presenter implements IPresenter{
             dtos.add(new DinamicObjectDTO(d.getIdImagen(),(int) d.getX(),(int) d.getY(),d.getAngle(),d.getSize()));
         }
         return dtos;
+    }
+
+    @Override
+    public int getVidas() {
+        return model.getVidas();
     }
 }
