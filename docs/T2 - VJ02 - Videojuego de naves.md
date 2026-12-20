@@ -1,12 +1,12 @@
 # Tema 2: Videojuego de naves (Java Swing + MVP) — en desarrollo
 
-Juego de naves en dos dimensiones. El jugador **gira** y **empuja** su nave con el teclado, y la nave sigue moviéndose por **inercia** cuando se suelta el motor. Puede **disparar torpedos** contra los **300 asteroides** que cruzan un mundo de 5000 × 5000 píxeles. En el mapa hay **cuatro planetas** que atraen a la nave con su **gravedad**. La cámara sigue a la nave y el fondo de estrellas se repite por todo el mapa.
+Juego de naves en dos dimensiones. El jugador **gira** y **empuja** su nave con el teclado, y la nave sigue moviéndose por **inercia** cuando se suelta el motor. Puede **disparar torpedos** contra los **300 asteroides** que cruzan un mundo de 5000 × 5000 píxeles. En el mapa hay **cuatro planetas** que atraen a la nave con su **gravedad**. La cámara tiene una **zona muerta**: la nave se mueve libre por el centro de la pantalla y la cámara solo la sigue cuando se acerca al borde. El jugador tiene **3 vidas**; al perder la última sale **GAME OVER** y con la tecla **R** empieza una partida nueva. El fondo de estrellas se repite por todo el mapa.
 
 Cada objeto tiene **su propio hilo** y se mueve con física **MRUA**: cada paso mide el tiempo real que ha pasado (`dt`), así que las velocidades van en píxeles por segundo y no dependen de lo rápido que gire el hilo. Las cuentas no las hace el objeto, sino un **motor físico** que recibe al crearse (patrón **Strategy**). Otro hilo comprueba los **choques** unas 60 veces por segundo y usa una **rejilla** para no comparar cada objeto con todos los demás.
 
 El proyecto sigue el patrón **Modelo–Vista–Presentador (MVP)**, con la misma idea que las [animaciones con sprites](https://github.com/alexddios/vj01-sprite-animations/blob/main/docs/T2%20-%20VJ01%20-%20Animaciones%20con%20sprites.md), de las que reutiliza el catálogo y la carga de imágenes: **el modelo solo maneja números; las imágenes solo existen en la vista.**
 
-> **El juego no está terminado.** Este documento describe el estado del 17 de diciembre de 2026. Lo que falta está en [Estado del desarrollo](#estado-del-desarrollo).
+> **El juego no está terminado.** Este documento describe el estado del 20 de diciembre de 2026. Lo que falta está en [Estado del desarrollo](#estado-del-desarrollo).
 
 
 ---
@@ -37,14 +37,16 @@ El proyecto sigue el patrón **Modelo–Vista–Presentador (MVP)**, con la mism
 
 | Hecho | Pendiente |
 |-------|-----------|
-| Giro, empuje e inercia con MRUA | Puntuación y vidas |
-| Motores físicos intercambiables (patrón **Strategy**) | Final de partida y reinicio |
-| Mundo de 5000 × 5000 con cámara que sigue a la nave y fondo de estrellas | Choque con los planetas (ahora se atraviesan) |
-| Cuatro planetas con gravedad (solo atraen a la nave) | Sonido y más tipos de enemigos |
-| 300 asteroides con 9 imágenes, tamaño y giro al azar | Que los asteroides choquen entre sí |
+| Giro, empuje e inercia con MRUA | Puntuación |
+| Motores físicos intercambiables (patrón **Strategy**) | Choque con los planetas (ahora se atraviesan) |
+| Mundo de 5000 × 5000 con fondo de estrellas | Sonido y más tipos de enemigos |
+| Cámara con zona muerta: solo se mueve al acercarse la nave al borde | Que los asteroides choquen entre sí |
+| Cuatro planetas con gravedad (solo atraen a la nave) | |
+| 300 asteroides con 9 imágenes, tamaño y giro al azar | |
 | Torpedos con vida limitada, cadencia mínima y que mueren al salir del mundo | |
 | Choques torpedo–asteroide y nave–asteroide, con una rejilla de cuadrantes | |
-| Al chocar, la nave vuelve al centro con 3 s de protección | |
+| 3 vidas, contador en pantalla, **GAME OVER** y reinicio con **R** | |
+| Al chocar, la nave vuelve al centro con 3 s de protección y parpadea mientras dura | |
 | Fuego en la cola de la nave mientras acelera | |
 | Teclado con el patrón **Command** (ver [El teclado](#el-teclado)) | |
 
@@ -98,10 +100,11 @@ Se abre una ventana **maximizada** titulada **"Videojuego"**. Al cerrarla termin
 | **→** o **D** | Gira la nave a la derecha mientras se mantiene pulsada. |
 | **↑** o **W** | Enciende el motor: la nave acelera hacia donde mira (200 px/s²). Mientras está encendido sale fuego por la cola. Al soltar, el motor se apaga pero la nave **no frena**: sigue con la velocidad que llevaba. |
 | **Espacio** | Dispara un torpedo hacia donde mira la nave. Como máximo 4 por segundo. Si se mantiene pulsada, la repetición de teclas del sistema dispara en ráfaga. |
+| **R** | Empieza una partida nueva. Solo hace algo cuando ya no quedan vidas (con GAME OVER en pantalla). |
 
 Si se pulsan las dos flechas de giro a la vez, manda la última. Al soltarla, la nave vuelve a girar hacia la que sigue pulsada (ver [El teclado](#el-teclado)).
 
-La nave empieza **parada en el centro del mundo**, encima del planeta central, y mirando hacia arriba. Los asteroides aparecen repartidos al azar por todo el mapa.
+La nave empieza **parada en el centro del mundo**, encima del planeta central, y mirando hacia arriba, con **3 vidas** y 3 segundos de protección (parpadea mientras dura). Los asteroides aparecen repartidos al azar por todo el mapa. Arriba a la izquierda se ve el contador "Vidas: N". Sin vidas, la nave se queda parada, no dispara ni saca fuego, y sale **GAME OVER**.
 
 ---
 
@@ -194,6 +197,9 @@ classDiagram
         +crearTorpedo(id, x, y, vx, vy, angle, size, vida)
         +getTorpedos() List~DinamicObject~
         +iniciarColisiones()
+        +getVidas() int
+        +estaProtegida() boolean
+        +reiniciar()
     }
     class IPresenter {
         <<interface>>
@@ -208,6 +214,10 @@ classDiagram
         +encenderMotor()
         +apagarMotor()
         +disparar()
+        +motorEncendido() boolean
+        +getVidas() int
+        +naveProtegida() boolean
+        +reiniciar()
     }
     class IView {
         <<interface>>
@@ -273,7 +283,7 @@ classDiagram
 |------|-----------------|
 | **Modelo** (`model`) | Guarda la nave, los asteroides, los torpedos y los planetas. De cada objeto sabe su posición, velocidad, aceleración, ángulo, tamaño y el **id** de su imagen. Cada objeto se mueve solo, en su hilo, con el motor que le toca. El modelo también comprueba los choques. No sabe nada de imágenes, de teclas ni de Swing. |
 | **Presentador** (`presenter`) | Crea la nave y los asteroides y lo pone todo en marcha. Decide qué hace cada tecla: crea los comandos y los mapas tecla → comando que le pasa a la vista. Da las órdenes a la nave (girar, empujar) y calcula de dónde sale cada torpedo y con qué velocidad. En cada repintado convierte cada objeto y cada planeta en un `DinamicObjectDTO` para la vista. |
-| **Vista** (`view`) | Carga las imágenes del `Catalogo`, monta la ventana, escucha el teclado (sin saber qué hace cada tecla: ejecuta el comando que le toca) y tiene su propio hilo de repintado. Coloca la cámara sobre la nave y, con cada DTO, busca la imagen por su id y la pinta girada y escalada. No sabe nada del modelo. |
+| **Vista** (`view`) | Carga las imágenes del `Catalogo`, monta la ventana, escucha el teclado (sin saber qué hace cada tecla: ejecuta el comando que le toca) y tiene su propio hilo de repintado. Coloca la cámara (con zona muerta), hace parpadear la nave mientras está protegida y, con cada DTO, busca la imagen por su id y la pinta girada y escalada. No sabe nada del modelo. |
 | **Configuración** (`config`) | `Mundo` dice cómo es el mapa (tamaño y planetas) y `Recursos` qué imágenes hay. Así, cambiar el mapa o una imagen no obliga a tocar `Main`. |
 | **Assets** (`assets`) | `Catalogo` y `HojaInfo` describen las imágenes. Solo los usa la vista. |
 
@@ -473,17 +483,24 @@ flowchart TD
     C --> D
     D -->|"sí"| E["Todos los asteroides cercanos a la nave reaparecen lejos"]
     D -->|"no"| F{"¿La nave choca con uno?"}
-    F -->|"sí"| G["La nave vuelve al centro, parada; el asteroide reaparece lejos; empieza otra protección"]
+    F -->|"sí"| G["Pierde una vida; si quedan, vuelve al centro, parada, con otra protección; si no, se para. El asteroide reaparece lejos"]
     F -->|"no"| H["Nada"]
 ```
 
 - **Torpedo contra asteroide.** El torpedo se para (`stop()`) y el asteroide **no se destruye: se reutiliza**. `reutilizar(m)` busca al azar un punto del mundo que esté a **más de 1500 px de la nave** y lo manda allí, con la misma velocidad. Así siempre hay 300 asteroides y no se crean ni se pierden hilos.
-- **Nave contra asteroide.** La nave reaparece en el centro del mundo con velocidad 0 (conserva el ángulo), el asteroide se reutiliza y empieza una **protección de 3 s**.
+- **Nave contra asteroide.** Resta una vida. Si quedan, la nave reaparece en el centro del mundo con velocidad 0 (conserva el ángulo) y empieza una **protección de 3 s**; si no, se llama a `stop()` y se queda parada. En los dos casos el asteroide se reutiliza.
 - **Protección.** Mientras dura, la nave no choca, y cada asteroide que entra en su zona de la rejilla se manda lejos aunque no la toque. Así, al volver al centro, no tiene asteroides encima ni cerca.
 
 ### `reaparecer()`: un recado, no un cambio
 
 El hilo de colisiones no puede escribir `datos` de un asteroide o de la nave: lo escribe su propio hilo en cada paso y uno de los dos cambios se perdería. Por eso `reaparecer(x, y, vx, vy)` solo deja el **recado** en un campo `volatile pendiente`. En su siguiente paso, el hilo del objeto lo ve, lo copia a `datos` y lo borra, en lugar de integrar. Es la misma idea que el empuje y el giro de la nave: **solo un hilo escribe `datos`**.
+
+### Vidas, fin de partida y reinicio
+
+- **Vidas.** `Modelo.vidas` (`volatile`) empieza en `VIDAS_INICIALES = 3` y baja una con cada choque de la nave. La comprobación de la nave solo se hace mientras `vidas > 0`, así que nunca queda en negativo.
+- **Fin de partida.** Con 0 vidas la nave se para (`stop()`) y ya no se comprueba. No hay un estado "partida terminada" aparte: la vista lo deduce de `vidas <= 0` y pinta **GAME OVER**; el presentador, con la misma condición, ignora `disparar()` y dice que el motor está apagado (así no sale fuego aunque la tecla siga pulsada).
+- **Reinicio.** La tecla **R** ejecuta el comando `Reiniciar`, que llama a `presenter.reiniciar()`. El presentador solo lo deja pasar si `getVidas() <= 0` (en mitad de la partida sería trampa) y llama a `model.reiniciar()`: devuelve las vidas a 3, hace reaparecer la nave en el centro con velocidad 0, empieza otra protección y vuelve a arrancar su hilo con `start()`. Los asteroides siguen donde estaban y no se reparten otra vez.
+- **Protección.** `Modelo.estaProtegida()` dice si siguen los 3 s. Lo usa el propio modelo en cada pasada y, por el presentador, la vista para hacer parpadear la nave.
 
 ---
 
@@ -568,16 +585,21 @@ Cada 16 ms, el hilo `videojuego-view`:
 
 1. Pide al presentador los DTO de los **planetas**, de los **torpedos**, de los **asteroides** y de la **nave**, en ese orden: lo último que se pinta queda encima, así que los planetas quedan al fondo y la nave por encima de todo.
 2. Con cada DTO crea un `Sprite`: busca la imagen por su id (`hojas.get(idImagen).getFrame(0)`) y le añade la posición, el ángulo y el tamaño.
-3. Coloca la **cámara**: la esquina del trozo de mundo que se ve, centrada en la nave pero sin salirse del mapa.
+3. Coloca la **cámara** con una **zona muerta**. La cámara es la esquina del trozo de mundo que se ve y la `View` se **acuerda** de dónde estaba (`camaraX`, `camaraY`). Solo la mueve si la nave se mete en el margen, que es un cuarto del lienzo (`margenX = anchoLienzo / 4`):
 
    ```java
-   camaraX = nave.x + nave.size / 2 − anchoLienzo / 2;      // la nave en el centro
+   margenX = anchoLienzo / 4;
+   if (nave.x < camaraX + margenX)                          // se pasa por la izquierda
+       camaraX = nave.x − margenX;                          // la nave queda justo en el margen
+   if (nave.x + nave.size > camaraX + anchoLienzo − margenX) // se pasa por la derecha
+       camaraX = nave.x + nave.size − anchoLienzo + margenX;
    camaraX = max(0, min(camaraX, anchoMundo − anchoLienzo)); // sin enseñar lo que hay fuera
    ```
 
-   Cerca de un borde la cámara se para y es la nave la que se acerca al borde de la pantalla.
+   Lo mismo con la Y. Así la nave se mueve libre por el centro y no da la sensación de estar siempre en medio. Dos casos la **recentran** (la nave en el centro de la pantalla): el primer fotograma y cualquier **salto de la nave** de más de `SALTO_NAVE = 200` px entre dos fotogramas, que solo pasa al reaparecer tras un choque (o al dar la vuelta por un borde del mundo). Cerca de un borde del mapa la cámara se para y es la nave la que se acerca al borde de la pantalla.
 4. Si el motor está encendido, añade la llama **antes** que la nave (ver [Fuego de la cola](#fuego-de-la-cola)).
-5. Le pasa la cámara y la lista de `Sprite` al `ViewPanel`, que pide un repintado.
+5. La **nave** solo se añade a la lista si toca verla. Mientras `presenter.naveProtegida()` es `true` parpadea: se ve cuando `(System.currentTimeMillis() / 150) % 2 == 0`, es decir, alterna cada 150 ms. La llama no parpadea.
+6. Le pasa la cámara, las vidas y la lista de `Sprite` al `ViewPanel`, que pide un repintado.
 
 `ViewPanel.paint()` pinta con **doble buffer**: todo en una imagen en memoria y volcado a la pantalla de una vez.
 
@@ -593,6 +615,7 @@ g2.setTransform(original);                             // lo deja como estaba
 ```
 
 Se gira **el pincel**, no la imagen: todo lo que se dibuje después sale girado, por eso hay que guardar la transformación antes y restaurarla después de cada sprite. Lo que cae fuera del lienzo también se manda a pintar, pero Java2D lo descarta.
+4. El **contador de vidas**. Antes se deshace la cámara con `translate(camaraX, camaraY)`, para que el texto quede fijo en la pantalla y no en el mundo: `"Vidas: N"` arriba a la izquierda. Si `vidas <= 0` también se pinta **GAME OVER** en grande, centrado con `getFontMetrics().stringWidth(...)`.
 
 ### Fuego de la cola
 
@@ -632,8 +655,10 @@ Cómo se evita que un hilo lea datos a medio escribir:
   - En una `CopyOnWriteArrayList`, el `for` recorre una copia: por eso `getTorpedos()` puede quitar los muertos mientras la recorre.
 - **Los asteroides y los planetas no cambian en marcha**
   - Sus listas son `ArrayList` normales: se crean antes de arrancar los hilos y después no se añade ni se quita nada (un asteroide alcanzado se reutiliza, no se borra).
-- **La rejilla solo la usa el hilo de colisiones**, así que no necesita sincronización. Lo mismo pasa con `inicioProteccion`.
-- **`volatile` en `ViewPanel.sprites`, `camaraX` y `camaraY`**
+- **La rejilla solo la usa el hilo de colisiones**, así que no necesita sincronización.
+- **`volatile` en `Modelo.vidas` y `Modelo.inicioProteccion`**
+  - Los escribe el hilo de colisiones (al chocar la nave) o el EDT (al pulsar R), y los leen `videojuego-view` y el EDT a través del presentador (contador, parpadeo, `disparar()`).
+- **`volatile` en `ViewPanel.sprites`, `camaraX`, `camaraY` y `vidas`**
   - Los escribe `videojuego-view` y los lee el EDT en `paint()`, que copia la lista a una variable local al empezar.
 - **`Presenter.ultimoDisparo` sin `volatile`**
   - Solo lo usa el EDT (desde `disparar()`), así que no lo comparte con ningún otro hilo.
@@ -669,13 +694,17 @@ Punto de entrada. Dentro de `SwingUtilities.invokeLater`: pide el `Catalogo` a `
 | `void crearTorpedo(id, x, y, vx, vy, angle, size, vida)` | Crea un torpedo, lo arranca y lo añade a la lista. |
 | `List<DinamicObject> getTorpedos()` | Los torpedos en vuelo (antes quita los que han muerto). |
 | `void iniciarColisiones()` | Arranca el hilo de colisiones y la primera protección de 3 s. |
+| `int getVidas()` | Vidas que le quedan al jugador. |
+| `boolean estaProtegida()` | `true` mientras dura la protección de la nave. |
+| `void reiniciar()` | Partida nueva: 3 vidas, nave al centro con protección y su hilo en marcha. |
 
 #### `Modelo` (implementa `IModel`)
 - Recibe el tamaño del mundo, los planetas y los tres motores, y le da a cada objeto que crea el suyo.
 - `torpedos` es una `CopyOnWriteArrayList`; `meteoritos`, un `ArrayList`.
 - `comprobarColisiones()` (público, lo llama `Colisiones`): una pasada (ver [Los choques](#los-choques)).
 - `reutilizar(m)` (privado): manda el asteroide a un punto al azar a más de `DISTANCIA_MINIMA = 1500` px de la nave.
-- `PROTECCION` = 3 s en nanosegundos; `inicioProteccion` guarda cuándo empezó la última.
+- `PROTECCION` = 3 s en nanosegundos; `inicioProteccion` (`volatile`) guarda cuándo empezó la última.
+- `VIDAS_INICIALES` = 3 y `vidas` (`volatile`): ver [Vidas, fin de partida y reinicio](#vidas-fin-de-partida-y-reinicio).
 
 #### Paquete `model.objetos`
 
@@ -746,8 +775,11 @@ Punto de entrada. Dentro de `SwingUtilities.invokeLater`: pide el `Catalogo` a `
 | `List<DinamicObjectDTO> getMeteoritos()`, `getTorpedos()` | Lo mismo para cada asteroide y cada torpedo. |
 | `girarIzquierda()`, `girarDerecha()`, `dejarGirar()` | Órdenes de giro (←, →, al soltar). |
 | `encenderMotor()`, `apagarMotor()` | Órdenes del motor (↑ pulsada y soltada). |
-| `boolean motorEncendido()` | Si el motor está encendido; la vista lo pide en cada repintado para pintar el fuego de la cola. |
-| `void disparar()` | Tecla Espacio. |
+| `boolean motorEncendido()` | Si el motor está encendido (siempre `false` sin vidas); la vista lo pide en cada repintado para pintar el fuego de la cola. |
+| `void disparar()` | Tecla Espacio. No hace nada sin vidas. |
+| `int getVidas()` | Vidas que quedan; la vista lo pide en cada repintado. |
+| `boolean naveProtegida()` | Si la nave está protegida; la vista la hace parpadear. |
+| `void reiniciar()` | Tecla R. Solo funciona sin vidas. |
 
 #### `Presenter` (implementa `IPresenter`)
 - Recibe el modelo y la vista en el constructor: no los crea.
@@ -762,7 +794,7 @@ Punto de entrada. Dentro de `SwingUtilities.invokeLater`: pide el `Catalogo` a `
 | Clase | Qué hace al ejecutarse |
 |-------|------------------------|
 | `Comando` | Interfaz: `void ejecutar()`. |
-| `EncenderMotor`, `ApagarMotor`, `Disparar`, `DejarGirar` | Llaman al método del presentador con el mismo nombre. |
+| `EncenderMotor`, `ApagarMotor`, `Disparar`, `DejarGirar`, `Reiniciar` | Llaman al método del presentador con el mismo nombre. |
 | `GirarIzquierda`, `GirarDerecha` | Llaman a `girarIzquierda()` / `girarDerecha()` y apuntan en `EstadoGiro` que esa flecha está pulsada. |
 | `SoltarIzquierda`, `SoltarDerecha` | Quitan la marca en `EstadoGiro` y giran hacia la otra flecha si sigue pulsada, o llaman a `dejarGirar()`. |
 | `EstadoGiro` | Dos `boolean` con getters y setters: qué flechas de giro están pulsadas. |
@@ -788,13 +820,13 @@ Clase `final` con constructor privado que reúne los valores de la nave, del tor
 - El constructor recibe el `Catalogo`, el tamaño del lienzo y el del mundo. Crea una `SpriteSheet` por id, le pasa al lienzo la imagen `Fondo` y monta un `JFrame` ("Videojuego", `EXIT_ON_CLOSE`).
 - `setPresenter()` guarda el presentador y registra la vista como `KeyListener` del lienzo.
 - `start()`: `pack()`, ventana maximizada, `setVisible(true)`, foco al lienzo y lanza el hilo daemon `videojuego-view`.
-- `run()`: planetas → torpedos → asteroides → (llama) → nave, cámara y `setSprites(...)`; duerme `FRAME_MS = 16` ms.
+- `run()`: planetas → torpedos → asteroides → cámara con zona muerta → (llama) → nave (parpadea si está protegida), y `setVidas(...)` y `setSprites(...)`; duerme `FRAME_MS = 16` ms.
 - `keyPressed()` y `keyReleased()`: buscan el comando de la tecla y lo ejecutan (ver [El teclado](#el-teclado)).
 
 #### `ViewPanel` (extiende `Canvas`)
-- `setCamara(x, y)` y `setFondo(imagen)`.
+- `setCamara(x, y)`, `setVidas(n)` y `setFondo(imagen)`.
 - `setSprites(List<Sprite>)` guarda la lista (campo `volatile`) y llama a `repaint()`.
-- `paint(Graphics)`: doble buffer, cámara, fondo en baldosas y cada sprite girado alrededor de su centro (ver [Cómo se pinta](#cómo-se-pinta)).
+- `paint(Graphics)`: doble buffer, cámara, fondo en baldosas y cada sprite girado alrededor de su centro y, encima, el contador de vidas y el cartel GAME OVER (ver [Cómo se pinta](#cómo-se-pinta)).
 - `update(Graphics)` llama directamente a `paint()` para evitar el parpadeo.
 
 #### Paquete `view.sprites`
@@ -838,7 +870,11 @@ Fijos en otras clases:
 | `MARGEN` | `Main` | 58 px que se restan al alto de la pantalla |
 | `MS` | `DinamicObject` | 16 ms entre pasos de física |
 | `DT_MAX` | `DinamicObject` | 0,5 s |
-| `PROTECCION` | `Modelo` | 3 s tras arrancar y tras cada choque de la nave |
+| `PROTECCION` | `Modelo` | 3 s tras arrancar, tras cada choque de la nave y tras reiniciar |
+| `VIDAS_INICIALES` | `Modelo` | 3 vidas |
+| `SALTO_NAVE` | `View` | 200 px: si la nave se mueve más entre dos fotogramas, la cámara se recentra |
+| Margen de la zona muerta | `View.run()` | Un cuarto del lienzo (`getWidth() / 4`, `getHeight() / 4`) |
+| Parpadeo | `View.run()` | Cambia cada 150 ms mientras la nave está protegida |
 | `DISTANCIA_MINIMA` | `Modelo` | 1500 px de la nave como mínimo al reaparecer un asteroide |
 | `LADO` | `Rejilla` | Celdas de 200 px |
 | Pausa del hilo de colisiones | `Colisiones` | 16 ms |
@@ -858,7 +894,7 @@ Además de lo pendiente en [Estado del desarrollo](#estado-del-desarrollo):
 - **Los choques no ven el otro lado del borde.** La rejilla no da la vuelta: un torpedo en el borde derecho no encuentra un asteroide pegado al borde izquierdo, aunque, como el mundo da la vuelta, estén tocándose. Con un mundo de 5000 px casi nunca pasa.
 - **Choques entre pasos.** El hilo de colisiones mira cada 16 ms. Un objeto muy rápido podría pasar a través de un asteroide pequeño entre dos pasadas, aunque a las velocidades del juego (cientos de px/s, unos 5 px por pasada) no ocurre.
 - **Los getters leen `datos` varias veces.** `Presenter.getNave()` llama a `getX()`, `getY()` y `getAngle()` por separado, y cada uno lee el campo `volatile` otra vez: la `x` y la `y` pueden ser de pasos distintos. La diferencia es de un paso (16 ms) y no se nota. `chocaCon()` ya lo evita leyendo `datos` una sola vez.
+- **El fin de partida no es un estado.** La vista y el presentador lo deducen de `vidas <= 0`. Con más cosas que cambiar al acabar (puntuación, menú) sería mejor un estado explícito, por ejemplo con el patrón **State**.
 - **No hay velocidad máxima ni rozamiento.** Manteniendo ↑, la nave acelera sin límite.
-- **Cuidado al añadir una pausa.** Llamar a `stop()` y enseguida a `start()` puede dejar **dos hilos** moviendo el mismo objeto. Ahora no pasa, porque `stop()` solo se usa con torpedos que ya no vuelven a arrancar, pero si se añade una tecla de pausa habrá que guardar el `Thread` y esperar a que termine (`interrupt()` + `join()`).
+- **Cuidado al añadir una pausa.** Llamar a `stop()` y enseguida a `start()` puede dejar **dos hilos** moviendo el mismo objeto. Con el reinicio (**R**) sí se hace con la nave, pero solo después de un buen rato parada (el jugador tarda mucho más de 16 ms en pulsar la tecla), así que su hilo ya ha terminado. Si se añade una tecla de pausa, que sí podría pulsarse al instante, habrá que guardar el `Thread` y esperar a que termine (`interrupt()` + `join()`).
 - **El margen de la pantalla está medido a mano** (58 px) para un escritorio concreto. En otro sistema el lienzo puede medir algo distinto. La cámara usa el tamaño real del lienzo, así que solo cambia cuánto se ve.
-- **`Main` usa una lambda** en `SwingUtilities.invokeLater`. Si se prefiere evitarlas, se puede cambiar por una clase que implemente `Runnable`.

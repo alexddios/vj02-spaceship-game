@@ -49,4 +49,9 @@ public interface IModel {
     void iniciarColisiones();
 
     int getVidas();
+    /** Empieza una partida nueva: vuelve a 3 vidas y la nave al centro, con protección. */
+    void reiniciar();
+
+    /** true mientras la nave está protegida (los primeros segundos tras empezar o reaparecer). */
+    boolean estaProtegida();
 }

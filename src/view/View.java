@@ -158,7 +158,14 @@ public class View implements IView, Runnable, KeyListener {
             if (presenter.motorEncendido()) {
                 sprites.add(crearLlama(nave, vueltaLlama / VUELTAS_POR_FRAME_LLAMA));
             }
-            sprites.add(crearSprite(nave));
+            // Mientras está protegida parpadea: se ve y no se ve cada 150 ms
+            boolean visible = true;
+            if (presenter.naveProtegida()) {
+                visible = (System.currentTimeMillis() / 150) % 2 == 0;
+            }
+            if (visible) {
+                sprites.add(crearSprite(nave));
+            }
             vueltaLlama = (vueltaLlama + 1) % (llama.getNumFrames() * VUELTAS_POR_FRAME_LLAMA);
             viewer.setSprites(sprites);
             try {

@@ -42,5 +42,10 @@ public interface IPresenter {
     List<DinamicObjectDTO> getTorpedos();
 
     int getVidas();
+    /** Tecla R: empieza una partida nueva (solo si no quedan vidas). La vista lo llama al pulsar la tecla. */
+    void reiniciar();
+
+    /** true mientras la nave está protegida (los primeros segundos tras empezar o reaparecer). */
+    boolean naveProtegida();
 }
 

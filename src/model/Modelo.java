@@ -39,7 +39,7 @@ public class Modelo implements IModel{
     private static final long PROTECCION = 3_000_000_000L;   // 3 segundos, en nanosegundos
     private static final int VIDAS_INICIALES = 3;
     private volatile int vidas = VIDAS_INICIALES;
-    private long inicioProteccion;
+    private volatile long inicioProteccion;
     private static final double DISTANCIA_MINIMA = 1500;
 
 
@@ -115,9 +115,24 @@ public class Modelo implements IModel{
         return vidas;
     }
 
+    @Override
+    public void reiniciar() {
+        vidas = VIDAS_INICIALES;
+        nave.reaparecer((double) anchoMundo/2-(double) nave.getSize()/2 , (double) altoMundo / 2 - (double) nave.getSize() / 2,0,0);
+        inicioProteccion = System.nanoTime();
+        nave.start();
+    }
+
+    @Override
+    public boolean estaProtegida() {
+        return System.nanoTime() - inicioProteccion < PROTECCION;
+    }
+
     /**
      * Una pasada: si un torpedo toca un asteroide, el torpedo muere y el asteroide se reutiliza
-     * apareciendo en otro punto del mapa. La nave todavía no choca.
+     * apareciendo en otro punto del mapa. Si la nave toca un asteroide pierde una vida y reaparece
+     * en el centro con unos segundos de protección (con 0 vidas se queda parada); durante la
+     * protección los asteroides que se le acercan se reutilizan en vez de chocar.
      */
     public void  comprobarColisiones() {
         // 1. Vaciar y volver a repartir los asteroides
@@ -138,9 +153,8 @@ public class Modelo implements IModel{
         }
         // 3. La nave
         if (nave != null && vidas > 0) {
-            boolean protegida = System.nanoTime() - inicioProteccion < PROTECCION;
             for (DinamicObject m : rejilla.cercanos(nave)) {
-                if (protegida) {
+                if (estaProtegida()) {
                     reutilizar(m);
                 } else if (nave.chocaCon(m)) {
                     vidas--;

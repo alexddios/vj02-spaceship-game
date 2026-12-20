@@ -40,6 +40,7 @@ public class Presenter implements IPresenter{
         Comando girarDerecha = new GirarDerecha(this,estadoGiro);
         Comando soltarIzquierda = new SoltarIzquierda(this,estadoGiro);
         Comando soltarDerecha = new SoltarDerecha(this,estadoGiro);
+        Comando reiniciar = new Reiniciar(this);
 
         // Mapas código de tecla → comando. Dos teclas pueden compartir el mismo comando (←/A, →/D, ↑/W).
         Map<Integer,Comando> pulsar = new HashMap<>();
@@ -58,6 +59,7 @@ public class Presenter implements IPresenter{
         pulsar.put(KeyEvent.VK_RIGHT,girarDerecha);
         soltar.put(KeyEvent.VK_D,soltarDerecha);
         soltar.put(KeyEvent.VK_RIGHT,soltarDerecha);
+        pulsar.put(KeyEvent.VK_R,reiniciar);
 
         view.setComandos(pulsar,soltar);
 
@@ -205,5 +207,19 @@ public class Presenter implements IPresenter{
     @Override
     public int getVidas() {
         return model.getVidas();
+    }
+
+    @Override
+    public void reiniciar() {
+        // Solo se puede reiniciar cuando la partida ha terminado
+        if (model.getVidas() >0){
+            return;
+        }
+        model.reiniciar();
+    }
+
+    @Override
+    public boolean naveProtegida() {
+        return model.estaProtegida();
     }
 }
